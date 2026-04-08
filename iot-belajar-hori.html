@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 IoT Learning Hub — KEB1211</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F5F0E8;--cream-dark:#EDE7D5;--cream-deeper:#E0D8C3;
+  --green-deep:#2D5016;--green-mid:#4A7C2F;--green-light:#7AAB52;
+  --green-pale:#C8DFA8;--green-mist:#E8F2D8;
+  --brown:#8B6B3D;--brown-light:#C4A27A;--brown-pale:#F0E6D3;
+  --sage:#8FAF78;--text-dark:#2A2015;--text-mid:#5C4F35;--text-light:#8B7D62;
+  --shadow:rgba(45,80,22,0.12);--correct:#3D8B3D;--incorrect:#B85555;
+  --sidebar-w:272px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;overflow-x:hidden;}
+
+/* ── LAYOUT ROOT ── */
+.app{display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--green-deep);
+  height:100vh;position:sticky;top:0;
+  overflow-y:auto;z-index:200;
+  display:flex;flex-direction:column;
+  transition:width .3s ease, transform .3s ease;
+}
+#sidebar.collapsed{width:0;overflow:hidden;}
+#sidebar::-webkit-scrollbar{width:3px;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--green-light);border-radius:2px;}
+
+.sidebar-header{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:17px;font-weight:900;color:#fff;line-height:1.25;}
+.sidebar-sub{font-size:10px;color:var(--green-pale);margin-top:3px;letter-spacing:.06em;text-transform:uppercase;}
+.progress-wrap{margin-top:12px;background:rgba(255,255,255,.1);border-radius:20px;height:5px;}
+.progress-bar{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--green-light),var(--green-pale));transition:width .5s ease;width:0%;}
+.progress-txt{font-size:10px;color:var(--green-pale);margin-top:4px;text-align:right;}
+.nav-section{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.nav-section-title{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:6px 20px 3px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 20px;cursor:pointer;font-size:12.5px;color:rgba(255,255,255,.7);transition:all .18s;border-left:3px solid transparent;text-decoration:none;white-space:nowrap;}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.07);}
+.nav-item.active{color:#fff;background:rgba(255,255,255,.12);border-left-color:var(--green-pale);}
+.nav-badge{margin-left:auto;font-size:9px;background:var(--green-light);color:#fff;padding:2px 6px;border-radius:8px;flex-shrink:0;}
+.nav-done{margin-left:auto;color:var(--green-pale);font-size:12px;}
+
+/* ── MAIN ── */
+#main{flex:1;min-width:0;display:flex;flex-direction:column;}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(245,240,232,.95);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--cream-deeper);
+  padding:12px 32px;display:flex;align-items:center;gap:14px;
+}
+.toggle-btn{
+  cursor:pointer;width:36px;height:36px;border-radius:8px;
+  background:var(--green-mist);border:1px solid var(--green-pale);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background .2s;font-size:16px;
+}
+.toggle-btn:hover{background:var(--green-pale);}
+.topbar-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--green-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-chip{font-size:11px;background:var(--green-mist);color:var(--green-mid);padding:3px 10px;border-radius:20px;font-weight:600;border:1px solid var(--green-pale);white-space:nowrap;margin-left:auto;}
+
+/* ── HERO ── */
+.hero{
+  background:linear-gradient(135deg,var(--green-deep) 0%,var(--green-mid) 55%,var(--green-light) 100%);
+  padding:48px 40px;position:relative;overflow:hidden;
+}
+.hero::before{content:'';position:absolute;inset:0;opacity:.05;
+  background-image:radial-gradient(circle at 20% 80%,#fff 1px,transparent 1px),radial-gradient(circle at 80% 20%,#fff 1px,transparent 1px);
+  background-size:40px 40px;}
+.hero-inner{position:relative;max-width:720px;}
+.hero-badge{display:inline-block;font-size:10px;background:rgba(255,255,255,.15);color:var(--green-pale);padding:3px 12px;border-radius:20px;margin-bottom:12px;border:1px solid rgba(255,255,255,.2);letter-spacing:.07em;text-transform:uppercase;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(26px,4vw,46px);font-weight:900;color:#fff;line-height:1.1;margin-bottom:12px;}
+.hero p{font-size:14px;color:rgba(255,255,255,.8);line-height:1.75;max-width:560px;margin-bottom:24px;}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap;}
+.stat-item{text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#fff;}
+.stat-label{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:.04em;}
+
+/* ── CONTENT WRAPPER ── */
+.content-section{display:none;padding:32px;}
+.content-section.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.content-section.active>.card,.content-section.active>.quiz-container,.content-section.active>.chapter-nav,.content-section.active>.mini-test-container{animation:fadeUp .35s ease both;}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:14px;border:1px solid var(--cream-deeper);box-shadow:0 2px 10px var(--shadow);margin-bottom:20px;overflow:hidden;}
+.card-header{background:linear-gradient(135deg,var(--green-mist),var(--cream));padding:18px 22px;border-bottom:1px solid var(--cream-deeper);display:flex;align-items:center;gap:12px;}
+.card-icon{width:38px;height:38px;border-radius:10px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.card-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--green-deep);}
+.card-subtitle{font-size:11px;color:var(--text-light);margin-top:2px;}
+.card-body{padding:22px;}
+
+/* ── THEORY ── */
+.theory-block{background:var(--cream);border-radius:10px;padding:18px;margin-bottom:14px;border-left:4px solid var(--green-light);}
+.theory-block h3{font-family:'Playfair Display',serif;font-size:15px;color:var(--green-deep);margin-bottom:8px;}
+.theory-block p{font-size:13.5px;line-height:1.8;color:var(--text-mid);}
+.theory-block ul{margin-top:6px;padding-left:18px;}
+.theory-block li{font-size:13.5px;line-height:1.85;color:var(--text-mid);}
+.highlight-box{background:linear-gradient(135deg,var(--green-mist),var(--cream));border:1px solid var(--green-pale);border-radius:10px;padding:16px;margin:14px 0;font-size:13.5px;line-height:1.75;color:var(--text-mid);}
+.highlight-box strong{color:var(--green-deep);}
+.warn-box{background:#FFF8F0;border:1px solid var(--brown-light);border-radius:10px;padding:14px;margin:14px 0;border-left:4px solid var(--brown);font-size:13.5px;line-height:1.75;color:var(--text-mid);}
+.warn-box strong{color:var(--brown);}
+
+/* ── CODE ── */
+.code-block{background:#1A2318;border-radius:12px;padding:18px;margin:14px 0;overflow-x:auto;position:relative;}
+.code-block pre{font-family:'DM Mono',monospace;font-size:12px;line-height:1.85;color:#C8DFA8;}
+.code-tag{position:absolute;top:9px;right:11px;font-size:9px;color:rgba(200,223,168,.35);font-family:'DM Mono',monospace;letter-spacing:.06em;}
+.kw{color:#7BC4A0;}.fn{color:#E5C07B;}.cm{color:#5C7A50;}.str{color:#E06C75;}.num{color:#D19A66;}
+
+/* ── WIRING DIAGRAM ── */
+.wiring-container{background:#0F1C0D;border-radius:14px;padding:20px;margin:16px 0;overflow-x:auto;}
+.wiring-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);margin-bottom:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.wiring-title::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08);}
+.wiring-svg{display:block;margin:0 auto;max-width:100%;}
+
+/* Component colors */
+.comp-esp32{fill:#1E3A1A;stroke:#4A7C2F;stroke-width:1.5;}
+.comp-led{fill:#2A1A1A;stroke:#7A4A4A;stroke-width:1.5;}
+.comp-sensor{fill:#1A1A3A;stroke:#4A4A8A;stroke-width:1.5;}
+.comp-pot{fill:#2A2A1A;stroke:#7A7A3A;stroke-width:1.5;}
+.comp-label{font-family:'DM Mono',monospace;font-size:9px;fill:#C8DFA8;}
+.comp-sublabel{font-family:'DM Mono',monospace;font-size:7.5px;fill:#8FAF78;}
+.comp-pin{font-family:'DM Mono',monospace;font-size:7px;fill:#AAB890;}
+.wire-3v3{stroke:#FF6B6B;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.wire-gnd{stroke:#4A4A4A;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.wire-data{stroke:#4A9FFF;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.wire-data2{stroke:#FFD700;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.wire-data3{stroke:#FF69B4;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.wire-dot{r:3.5;stroke:#0F1C0D;stroke-width:1;}
+.leg-line{stroke:#888;stroke-width:1.5;fill:none;}
+.resistor-body{fill:#C8A96E;stroke:#8B7040;stroke-width:1;}
+.breadboard{fill:#1A2A1A;stroke:#2A4A2A;stroke-width:1;}
+
+.wire-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);}
+.legend-line{width:24px;height:3px;border-radius:2px;}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{background:var(--green-deep);color:#fff;padding:9px 13px;text-align:left;font-weight:600;}
+.data-table td{padding:8px 13px;border-bottom:1px solid var(--cream-deeper);color:var(--text-mid);}
+.data-table tr:nth-child(even) td{background:var(--cream);}
+
+/* ── QUIZ ── */
+.quiz-container{background:#fff;border-radius:14px;border:2px solid var(--cream-deeper);overflow:hidden;margin-bottom:20px;}
+.quiz-header{background:linear-gradient(135deg,var(--green-deep),var(--green-mid));padding:18px 22px;display:flex;align-items:center;justify-content:space-between;}
+.quiz-header h3{font-family:'Playfair Display',serif;font-size:17px;color:#fff;}
+.quiz-score-badge{background:rgba(255,255,255,.2);color:#fff;padding:3px 12px;border-radius:20px;font-size:12px;}
+.quiz-body{padding:22px;}
+.question-block{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--cream-deeper);}
+.question-block:last-child{border-bottom:none;margin-bottom:0;}
+.q-num{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--green-light);font-weight:600;margin-bottom:5px;}
+.q-text{font-size:14.5px;font-weight:500;color:var(--text-dark);margin-bottom:12px;line-height:1.6;}
+.option-btn{display:block;width:100%;text-align:left;padding:10px 15px;margin-bottom:7px;border-radius:9px;border:1.5px solid var(--cream-deeper);background:#fff;cursor:pointer;font-size:13px;color:var(--text-mid);transition:all .2s;font-family:'DM Sans',sans-serif;}
+.option-btn:hover:not(:disabled){border-color:var(--green-light);background:var(--green-mist);color:var(--green-deep);}
+.option-btn.correct{background:#E8F5E8;border-color:var(--correct);color:var(--correct);font-weight:600;}
+.option-btn.incorrect{background:#FDEAEA;border-color:var(--incorrect);color:var(--incorrect);}
+.option-btn:disabled{cursor:default;}
+.feedback-msg{font-size:12.5px;padding:9px 13px;border-radius:8px;margin-top:7px;display:none;line-height:1.55;}
+.feedback-msg.show{display:block;}
+.feedback-msg.correct{background:#E8F5E8;color:var(--correct);border:1px solid #A8D8A8;}
+.feedback-msg.incorrect{background:#FDEAEA;color:var(--incorrect);border:1px solid #F5B8B8;}
+
+/* ── ESSAY ── */
+.essay-block{background:var(--cream);border-radius:10px;padding:18px;margin-bottom:18px;border:1px solid var(--cream-deeper);}
+.essay-q{font-size:14px;font-weight:600;color:var(--green-deep);margin-bottom:5px;line-height:1.5;}
+.essay-context{font-size:11.5px;color:var(--text-light);margin-bottom:10px;font-style:italic;}
+.essay-textarea{width:100%;padding:11px;border:1.5px solid var(--cream-deeper);border-radius:8px;resize:vertical;min-height:90px;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.7;color:var(--text-dark);background:#fff;transition:border .2s;}
+.essay-textarea:focus{outline:none;border-color:var(--green-light);}
+.check-essay-btn{margin-top:9px;padding:8px 18px;background:var(--green-mid);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600;font-family:'DM Sans',sans-serif;transition:background .2s;}
+.check-essay-btn:hover{background:var(--green-deep);}
+.model-answer{margin-top:11px;padding:13px;background:var(--green-mist);border-radius:8px;border-left:3px solid var(--green-light);display:none;}
+.model-answer.show{display:block;}
+.model-answer strong{font-size:11px;color:var(--green-mid);letter-spacing:.05em;text-transform:uppercase;}
+.model-answer p{font-size:13px;color:var(--text-mid);margin-top:5px;line-height:1.75;}
+
+/* ── CHAPTER NAV ── */
+.chapter-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px;}
+.chapter-tab{padding:6px 15px;border-radius:20px;border:1.5px solid var(--cream-deeper);background:#fff;cursor:pointer;font-size:12.5px;color:var(--text-mid);transition:all .18s;font-family:'DM Sans',sans-serif;font-weight:500;}
+.chapter-tab:hover{border-color:var(--green-light);color:var(--green-deep);}
+.chapter-tab.active{background:var(--green-deep);color:#fff;border-color:var(--green-deep);}
+
+/* ── SIM ── */
+.sim-container{background:#1A2318;border-radius:14px;padding:22px;margin:14px 0;}
+.sim-title{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--sage);margin-bottom:18px;font-weight:600;}
+.sim-board{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;}
+.esp32-chip{background:#2A3D26;border:2px solid var(--green-light);border-radius:10px;padding:14px 18px;text-align:center;min-width:140px;}
+.chip-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--green-pale);letter-spacing:.07em;}
+.chip-pins{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;justify-content:center;}
+.pin{width:26px;height:26px;border-radius:5px;background:#1E2B1A;border:1px solid #3A5030;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:7.5px;color:var(--sage);cursor:pointer;transition:all .2s;}
+.pin:hover{background:#2D4028;border-color:var(--green-light);}
+.pin.active{background:var(--green-deep);border-color:var(--green-light);}
+.led-component{width:48px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;}
+.led-bulb{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#666,#333);border:2px solid #555;transition:all .4s;position:relative;}
+.led-bulb.on{background:radial-gradient(circle at 35% 35%,#ffff00,#ffcc00);border-color:#ffcc00;box-shadow:0 0 15px 5px rgba(255,220,0,.5);}
+.led-bulb.red.on{background:radial-gradient(circle at 35% 35%,#ff6666,#cc0000);border-color:#ff4444;box-shadow:0 0 15px 5px rgba(255,50,50,.5);}
+.led-bulb.green.on{background:radial-gradient(circle at 35% 35%,#66ff66,#00cc00);border-color:#44ff44;box-shadow:0 0 15px 5px rgba(50,255,50,.5);}
+.led-bulb.yellow.on{background:radial-gradient(circle at 35% 35%,#ffff44,#ccaa00);border-color:#ffee00;box-shadow:0 0 15px 5px rgba(255,220,0,.5);}
+.led-legs{display:flex;gap:7px;}
+.led-leg{width:2px;height:18px;background:#888;border-radius:1px;}
+.led-label{font-family:'DM Mono',monospace;font-size:8.5px;color:var(--sage);text-align:center;}
+.sim-controls{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap;}
+.sim-btn{padding:7px 16px;border-radius:7px;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:10.5px;font-weight:500;transition:all .2s;letter-spacing:.04em;}
+.sim-btn.run{background:var(--green-light);color:#1E2B1A;}
+.sim-btn.run:hover{background:var(--green-pale);}
+.sim-btn.stop{background:#5A2020;color:#F5A0A0;}
+.sim-btn.reset{background:#2A3D26;color:var(--sage);border:1px solid #3A5030;}
+.sim-output{background:#0D1A0A;border-radius:7px;padding:12px;margin-top:14px;font-family:'DM Mono',monospace;font-size:11.5px;color:#7BC4A0;min-height:56px;max-height:140px;overflow-y:auto;}
+.sim-slider-row{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.sim-slider{flex:1;-webkit-appearance:none;height:5px;background:#2A3D26;border-radius:3px;outline:none;}
+.sim-slider::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--green-light);cursor:pointer;}
+.sim-val{font-family:'DM Mono',monospace;font-size:10.5px;color:var(--sage);min-width:48px;text-align:right;}
+
+/* ── MINI TEST ── */
+.mini-test-container{background:linear-gradient(135deg,var(--cream),var(--brown-pale));border-radius:14px;border:2px solid var(--brown-light);overflow:hidden;margin-bottom:20px;}
+.mini-test-header{background:var(--brown);padding:16px 22px;display:flex;align-items:center;gap:12px;}
+.mini-test-header h3{font-family:'Playfair Display',serif;font-size:17px;color:#fff;}
+.mini-test-body{padding:22px;}
+.submit-test-btn{margin-top:14px;padding:9px 26px;background:var(--brown);color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;transition:background .2s;}
+.submit-test-btn:hover{background:var(--text-mid);}
+.test-result{margin-top:14px;padding:14px;border-radius:9px;display:none;font-size:13px;}
+.test-result.show{display:block;}
+.test-result.pass{background:#E8F5E8;border:1px solid #A8D8A8;color:var(--correct);}
+.test-result.fail{background:#FDEAEA;border:1px solid #F5B8B8;color:var(--incorrect);}
+.score-display{font-size:34px;font-weight:700;font-family:'Playfair Display',serif;text-align:center;margin-bottom:7px;}
+
+/* ── STEP LIST ── */
+.step-list{counter-reset:step;}
+.step-item{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start;}
+.step-num{counter-increment:step;width:26px;height:26px;border-radius:50%;background:var(--green-deep);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.step-content{font-size:13.5px;color:var(--text-mid);line-height:1.7;}
+.step-content strong{color:var(--text-dark);}
+
+/* ── GLOSSARY ── */
+.glossary-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--cream-deeper);}
+.glossary-term{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:500;color:var(--green-deep);min-width:130px;}
+.glossary-def{font-size:13px;color:var(--text-mid);line-height:1.6;}
+
+/* ── DONE BTN ── */
+.chapter-done-btn{margin-top:20px;padding:10px 26px;background:var(--green-mid);color:#fff;border:none;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:center;gap:7px;}
+.chapter-done-btn:hover{background:var(--green-deep);}
+.chapter-done-btn.done{background:#999;cursor:default;}
+
+/* ── HOME GRID ── */
+.home-grid{padding:32px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:4px;}
+.home-card{background:#fff;border-radius:14px;border:1px solid var(--cream-deeper);box-shadow:0 2px 8px var(--shadow);cursor:pointer;overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.home-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px var(--shadow);}
+.home-card-header{background:linear-gradient(135deg,var(--green-mist),var(--cream));padding:16px 18px;border-bottom:1px solid var(--cream-deeper);display:flex;align-items:center;gap:10px;}
+.home-card-body{padding:14px 18px;}
+.home-card-body p{font-size:12.5px;color:var(--text-light);line-height:1.6;}
+
+/* ── OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:150;}
+.overlay.show{display:block;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  #sidebar{position:fixed;left:0;top:0;height:100vh;transform:translateX(-100%);width:var(--sidebar-w)!important;}
+  #sidebar.mobile-open{transform:translateX(0);}
+  #sidebar.collapsed{transform:translateX(-100%);}
+  .overlay{z-index:190;}
+}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="app">
+
+<!-- ── SIDEBAR ── -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">🌿 IoT Learning Hub</div>
+    <div class="sidebar-sub">KEB1211 — Internet of Things</div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-txt" id="progressTxt">0 / 7 selesai</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Mulai</div>
+    <a class="nav-item active" onclick="showSection('home')" href="#">🏠 Beranda</a>
+    <a class="nav-item" onclick="showSection('glossary')" href="#">📚 Glosarium</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Materi Praktikum</div>
+    <a class="nav-item" onclick="showSection('p1')" href="#" id="nav-p1">📡 P1 — Konsep Dasar IoT <span class="nav-badge">Teori</span></a>
+    <a class="nav-item" onclick="showSection('p2')" href="#" id="nav-p2">💡 P2 — LED & Potensiometer <span class="nav-badge">Hands-on</span></a>
+    <a class="nav-item" onclick="showSection('p3')" href="#" id="nav-p3">🌡️ P3 — Sensor & Aktuator I</a>
+    <a class="nav-item" onclick="showSection('p4')" href="#" id="nav-p4">🚦 P4 — Traffic Light & LCD</a>
+    <a class="nav-item" onclick="showSection('p5')" href="#" id="nav-p5">📶 P5 — WiFi & ThingSpeak</a>
+    <a class="nav-item" onclick="showSection('p6')" href="#" id="nav-p6">🔵 P6 — Bluetooth ESP32</a>
+    <a class="nav-item" onclick="showSection('p7')" href="#" id="nav-p7">🛠️ P7 — Simulasi Wokwi</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Latihan</div>
+    <a class="nav-item" onclick="showSection('quiz_all')" href="#">🎯 Kuis Gabungan</a>
+    <a class="nav-item" onclick="showSection('essay_all')" href="#">✍️ Latihan Essay UTS</a>
+    <a class="nav-item" onclick="showSection('minitest')" href="#">📝 Mini Test</a>
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div id="main">
+  <div class="topbar">
+    <div class="toggle-btn" onclick="toggleSidebar()" title="Toggle sidebar">☰</div>
+    <div class="topbar-title" id="topbarTitle">Beranda</div>
+    <div class="topbar-chip" id="topbarChip">Overview</div>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" class="content-section active">
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-badge">KEB1211 — Internet of Things for AI</div>
+        <h1>Kuasai IoT dari Dasar sampai Mahir 🌿</h1>
+        <p>Website pembelajaran interaktif untuk persiapan UTS. Terstruktur dari konsep dasar hingga implementasi nyata, lengkap dengan wiring diagram, simulasi, kuis, dan latihan essay.</p>
+        <div class="hero-stats">
+          <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Praktikum</div></div>
+          <div class="stat-item"><div class="stat-num">40+</div><div class="stat-label">Soal Latihan</div></div>
+          <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">Wiring Diagram</div></div>
+          <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Mode Belajar</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="home-grid">
+      <div class="home-card" onclick="showSection('p1')"><div class="home-card-header"><span style="font-size:22px">📡</span><div><div class="card-title" style="font-size:15px">P1 — Konsep Dasar IoT</div><div class="card-subtitle">Arsitektur, komponen, ESP32</div></div></div><div class="home-card-body"><p>Fondasi IoT, 4 layer arsitektur, dan mengapa ESP32 jadi pilihan utama platform IoT.</p></div></div>
+      <div class="home-card" onclick="showSection('p2')"><div class="home-card-header"><span style="font-size:22px">💡</span><div><div class="card-title" style="font-size:15px">P2 — LED & Potensiometer</div><div class="card-subtitle">GPIO, wiring diagram lengkap</div></div></div><div class="home-card-body"><p>Digital/Analog I/O, cara pasang LED + resistor + potensiometer yang benar ke ESP32.</p></div></div>
+      <div class="home-card" onclick="showSection('p3')"><div class="home-card-header"><span style="font-size:22px">🌡️</span><div><div class="card-title" style="font-size:15px">P3 — Sensor & Aktuator I</div><div class="card-subtitle">DHT11, HC-SR04, PIR, Flame</div></div></div><div class="home-card-body"><p>Wiring + kode + cara kerja tiap sensor — lengkap dengan diagram kabel warna-warni.</p></div></div>
+      <div class="home-card" onclick="showSection('p4')"><div class="home-card-header"><span style="font-size:22px">🚦</span><div><div class="card-title" style="font-size:15px">P4 — Traffic Light & LCD</div><div class="card-subtitle">Buzzer, LCD I2C, Servo</div></div></div><div class="home-card-body"><p>Simulasi traffic light animasi, wiring LCD I2C dan servo ke ESP32.</p></div></div>
+      <div class="home-card" onclick="showSection('p5')"><div class="home-card-header"><span style="font-size:22px">📶</span><div><div class="card-title" style="font-size:15px">P5 — WiFi & ThingSpeak</div><div class="card-subtitle">HTTP POST, cloud IoT</div></div></div><div class="home-card-body"><p>Kirim data sensor ke cloud ThingSpeak — alur lengkap dari ESP32 ke dashboard web.</p></div></div>
+      <div class="home-card" onclick="showSection('p6')"><div class="home-card-header"><span style="font-size:22px">🔵</span><div><div class="card-title" style="font-size:15px">P6 — Bluetooth ESP32</div><div class="card-subtitle">Master-Slave architecture</div></div></div><div class="home-card-body"><p>Komunikasi 2 ESP32 via Bluetooth tanpa router — kode Master dan Slave lengkap.</p></div></div>
+      <div class="home-card" onclick="showSection('p7')"><div class="home-card-header"><span style="font-size:22px">🛠️</span><div><div class="card-title" style="font-size:15px">P7 — Simulasi Wokwi</div><div class="card-subtitle">Online electronics simulator</div></div></div><div class="home-card-body"><p>Cara pakai Wokwi untuk simulasi sebelum praktikum fisik — tips & fitur Chips API.</p></div></div>
+    </div>
+    <div style="padding:0 32px 32px">
+      <div class="highlight-box"><strong>💡 Tips UTS Close Book:</strong> Fokus paham konsep, bukan hafal kode. Pahami <em>mengapa</em> sesuatu bekerja. Gunakan tab "Latihan Essay" untuk berlatih menjawab pertanyaan panjang. Wiring diagram di tiap bab akan membantumu paham koneksi hardware.</div>
+    </div>
+  </div>
+
+  <!-- ====== P1 ====== -->
+  <div id="p1" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Praktikum 1</div><h1>Konsep Dasar IoT 📡</h1><p>Fondasi paling penting — pahami ini dulu sebelum masuk ke hardware!</p></div></div>
+    <div style="padding:32px">
+    <div class="card"><div class="card-header"><div class="card-icon">🌐</div><div><div class="card-title">Apa itu Internet of Things?</div></div></div>
+    <div class="card-body">
+      <div class="theory-block"><h3>Definisi</h3><p><strong>IoT</strong> adalah konsep menghubungkan benda-benda fisik ke internet agar bisa saling berkomunikasi dan berbagi data secara otomatis — tanpa perlu interaksi manusia secara langsung.</p></div>
+      <div class="theory-block"><h3>4 Layer Arsitektur IoT</h3>
+        <ul>
+          <li><strong>Layer 1 — Perception:</strong> Sensor & Aktuator (DHT11, LED, Servo) — mengumpulkan data dari dunia fisik</li>
+          <li><strong>Layer 2 — Network:</strong> WiFi, Bluetooth, LoRa — mengirim data antar perangkat</li>
+          <li><strong>Layer 3 — Processing:</strong> Cloud/Edge computing (ThingSpeak, AWS) — memproses dan menyimpan data</li>
+          <li><strong>Layer 4 — Application:</strong> Dashboard web, app smartphone — antarmuka pengguna akhir</li>
+        </ul>
+      </div>
+      <div class="theory-block"><h3>Kenapa ESP32?</h3>
+        <table class="data-table" style="margin-top:8px">
+          <tr><th>Fitur</th><th>Keterangan</th></tr>
+          <tr><td>Processor</td><td>Dual-core 240 MHz</td></tr>
+          <tr><td>WiFi</td><td>Built-in 802.11 b/g/n</td></tr>
+          <tr><td>Bluetooth</td><td>Built-in BT Classic 4.2 + BLE</td></tr>
+          <tr><td>GPIO</td><td>34 pin serbaguna</td></tr>
+          <tr><td>ADC</td><td>12-bit → nilai 0–4095</td></tr>
+          <tr><td>Tegangan logika</td><td>3.3V (bukan 5V!)</td></tr>
+        </table>
+      </div>
+      <div class="highlight-box"><strong>🔑 Kata Kunci UTS:</strong> IoT = Benda Fisik + Sensor/Aktuator + Konektivitas + Data Processing + Aksi Otomatis. Selalu jelaskan <em>semua komponen</em> ini jika ditanya definisi IoT!</div>
+    </div></div>
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis — Konsep Dasar IoT</h3><div class="quiz-score-badge" id="score-p1">Belum mulai</div></div><div class="quiz-body" id="quiz-p1"></div></div>
+    <div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">Latihan Essay — P1</div></div></div><div class="card-body" id="essay-p1"></div></div>
+    <button class="chapter-done-btn" onclick="markDone('p1',this)">✅ Tandai Bab Selesai</button>
+    </div>
+  </div>
+
+  <!-- ====== P2 ====== -->
+  <div id="p2" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Praktikum 2</div><h1>LED Blink & Potensiometer 💡</h1><p>GPIO, Digital/Analog I/O, dan cara pasang kabel yang benar</p></div></div>
+    <div style="padding:32px">
+
+    <div class="card"><div class="card-header"><div class="card-icon">🔌</div><div><div class="card-title">Wiring Diagram — LED Blink</div><div class="card-subtitle">Klik komponen untuk detail pin</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 RANGKAIAN LED + RESISTOR → ESP32</div>
+        <svg class="wiring-svg" viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+          <!-- ESP32 board -->
+          <rect x="20" y="60" width="200" height="160" rx="10" class="comp-esp32"/>
+          <text x="120" y="82" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <!-- Left pins -->
+          <rect x="20" y="95" width="12" height="8" rx="2" fill="#C8A96E"/>
+          <text x="40" y="102" class="comp-pin">3.3V</text>
+          <rect x="20" y="110" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="40" y="117" class="comp-pin">GND</text>
+          <rect x="20" y="125" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="40" y="132" class="comp-pin">GPIO33</text>
+          <rect x="20" y="140" width="12" height="8" rx="2" fill="#FFD700"/>
+          <text x="40" y="147" class="comp-pin">GPIO15</text>
+          <rect x="20" y="155" width="12" height="8" rx="2" fill="#FF69B4"/>
+          <text x="40" y="162" class="comp-pin">GPIO2</text>
+          <!-- Right pins label -->
+          <text x="185" y="102" class="comp-pin" text-anchor="end">VIN(5V)</text>
+          <rect x="188" y="95" width="12" height="8" rx="2" fill="#C8A96E"/>
+          <text x="185" y="117" class="comp-pin" text-anchor="end">GND</text>
+          <rect x="188" y="110" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <!-- Breadboard -->
+          <rect x="300" y="55" width="220" height="175" rx="8" class="breadboard"/>
+          <text x="410" y="72" text-anchor="middle" class="comp-label">BREADBOARD</text>
+          <!-- breadboard rows -->
+          <g fill="#2A4A2A">
+            <rect x="310" y="80" width="200" height="3" rx="1"/>
+            <rect x="310" y="90" width="200" height="3" rx="1"/>
+          </g>
+          <!-- Power rails label -->
+          <text x="314" y="79" class="comp-sublabel">+</text>
+          <text x="314" y="91" class="comp-sublabel">−</text>
+
+          <!-- LED body -->
+          <ellipse cx="430" cy="155" rx="14" ry="14" fill="#2A1A1A" stroke="#7A4A4A" stroke-width="1.5"/>
+          <ellipse cx="430" cy="155" rx="10" ry="10" fill="#ffcc00" opacity="0.7"/>
+          <text x="430" y="180" text-anchor="middle" class="comp-label">LED</text>
+          <!-- LED legs -->
+          <line x1="426" y1="169" x2="426" y2="200" class="leg-line"/>
+          <line x1="434" y1="169" x2="434" y2="200" class="leg-line"/>
+          <text x="420" y="210" class="comp-sublabel">K(−)</text>
+          <text x="430" y="210" class="comp-sublabel"> A(+)</text>
+
+          <!-- Resistor -->
+          <line x1="434" y1="200" x2="434" y2="215" class="leg-line"/>
+          <rect x="425" y="215" width="18" height="30" rx="4" class="resistor-body"/>
+          <line x1="428" y1="220" x2="428" y2="240" stroke="#8B4513" stroke-width="1.5"/>
+          <line x1="432" y1="220" x2="432" y2="240" stroke="#FFD700" stroke-width="1.5"/>
+          <line x1="436" y1="220" x2="436" y2="240" stroke="#8B4513" stroke-width="1.5"/>
+          <line x1="440" y1="220" x2="440" y2="240" stroke="#C0C0C0" stroke-width="1.5"/>
+          <text x="434" y="258" text-anchor="middle" class="comp-label">330Ω</text>
+          <line x1="434" y1="245" x2="434" y2="258" class="leg-line"/>
+
+          <!-- WIRES -->
+          <!-- GPIO33 (blue) → LED anode -->
+          <path d="M32 129 L270 129 L270 155 L416 155" class="wire-data"/>
+          <circle cx="32" cy="129" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+          <circle cx="416" cy="155" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+          <!-- LED cathode → Resistor → GND rail (black) -->
+          <path d="M426 200 L380 200 L380 90 L310 90" class="wire-gnd"/>
+          <circle cx="426" cy="200" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <!-- GND ESP32 → GND rail -->
+          <path d="M32 114 L260 114 L260 90 L310 90" class="wire-gnd"/>
+          <circle cx="32" cy="114" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <circle cx="310" cy="90" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+
+          <!-- Resistor bottom goes to GND rail too (already connected via cathode line) -->
+          <path d="M434 258 L434 270 L310 270 L310 90" stroke="#4A4A4A" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5,3"/>
+
+          <!-- Labels callout -->
+          <text x="200" y="130" class="comp-sublabel" fill="#4A9FFF">GPIO33 → LED</text>
+          <text x="200" y="116" class="comp-sublabel" fill="#4A4A4A">GND</text>
+        </svg>
+        <div class="wire-legend">
+          <div class="legend-item"><div class="legend-line" style="background:#4A9FFF"></div>Data/Signal</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A4A4A"></div>GND (Ground)</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B"></div>3.3V / Power</div>
+        </div>
+      </div>
+      <div class="theory-block"><h3>Digital vs Analog I/O</h3>
+        <table class="data-table"><tr><th>Aspek</th><th>Digital I/O</th><th>Analog I/O</th></tr>
+        <tr><td>Nilai</td><td>HIGH (1) atau LOW (0)</td><td>0 – 4095 (12-bit)</td></tr>
+        <tr><td>Tegangan</td><td>3.3V atau 0V</td><td>0V – 3.3V (kontinu)</td></tr>
+        <tr><td>Fungsi</td><td>digitalWrite() / digitalRead()</td><td>analogRead()</td></tr>
+        <tr><td>Contoh</td><td>LED, Relay, PIR</td><td>Potensiometer, LDR</td></tr></table>
+      </div>
+      <div class="highlight-box"><strong>⚡ Mengapa LED butuh resistor?</strong><br>Tanpa resistor, arus = (3.3V−2V)/0Ω = ∞ → LED & pin ESP32 rusak.<br>Dengan R=330Ω → I = (3.3−2)/330 ≈ 4mA → aman! 💚</div>
+    </div></div>
+
+    <div class="card"><div class="card-header"><div class="card-icon">🎛️</div><div><div class="card-title">Wiring Diagram — LED + Potensiometer</div><div class="card-subtitle">GPIO33 = LED, GPIO15 = Potensiometer Signal</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 RANGKAIAN LED + POTENSIOMETER → ESP32</div>
+        <svg class="wiring-svg" viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- ESP32 -->
+          <rect x="20" y="50" width="200" height="190" rx="10" class="comp-esp32"/>
+          <text x="120" y="72" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="88" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="40" y="95" class="comp-pin">3.3V</text>
+          <rect x="20" y="104" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="40" y="111" class="comp-pin">GND</text>
+          <rect x="20" y="120" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="40" y="127" class="comp-pin">GPIO33 (LED)</text>
+          <rect x="20" y="136" width="12" height="8" rx="2" fill="#FFD700"/>
+          <text x="40" y="143" class="comp-pin">GPIO15 (POT)</text>
+
+          <!-- POT component -->
+          <rect x="310" y="60" width="80" height="70" rx="8" class="comp-pot"/>
+          <text x="350" y="80" text-anchor="middle" class="comp-label">POT</text>
+          <text x="350" y="93" text-anchor="middle" class="comp-sublabel">Potensiometer</text>
+          <!-- POT symbol -->
+          <rect x="330" y="98" width="40" height="14" rx="3" fill="#4A4A2A" stroke="#8A8A3A" stroke-width="1"/>
+          <line x1="350" y1="112" x2="350" y2="125" stroke="#FFD700" stroke-width="1.5"/>
+          <!-- POT pins -->
+          <line x1="320" y1="105" x2="310" y2="105" class="leg-line"/>
+          <line x1="370" y1="105" x2="380" y2="105" class="leg-line"/>
+          <line x1="350" y1="130" x2="350" y2="145" class="leg-line"/>
+          <text x="300" y="103" class="comp-sublabel" text-anchor="end">VCC</text>
+          <text x="385" y="103" class="comp-sublabel">GND</text>
+          <text x="360" y="148" class="comp-sublabel">SIG</text>
+
+          <!-- LED + Resistor (right side) -->
+          <ellipse cx="560" cy="130" rx="14" ry="14" fill="#2A1A1A" stroke="#7A4A4A" stroke-width="1.5"/>
+          <ellipse cx="560" cy="130" rx="10" ry="10" fill="#ffcc00" opacity="0.7"/>
+          <text x="560" y="152" text-anchor="middle" class="comp-label">LED</text>
+          <line x1="556" y1="144" x2="556" y2="170" class="leg-line"/>
+          <line x1="564" y1="144" x2="564" y2="170" class="leg-line"/>
+          <!-- Resistor -->
+          <line x1="564" y1="170" x2="564" y2="180" class="leg-line"/>
+          <rect x="556" y="180" width="16" height="26" rx="3" class="resistor-body"/>
+          <line x1="559" y1="185" x2="559" y2="200" stroke="#8B4513" stroke-width="1.5"/>
+          <line x1="562" y1="185" x2="562" y2="200" stroke="#FFD700" stroke-width="1.5"/>
+          <line x1="565" y1="185" x2="565" y2="200" stroke="#8B4513" stroke-width="1.5"/>
+          <line x1="568" y1="185" x2="568" y2="200" stroke="#C0C0C0" stroke-width="1.5"/>
+          <line x1="564" y1="206" x2="564" y2="225" class="leg-line"/>
+          <text x="560" y="238" text-anchor="middle" class="comp-label">330Ω</text>
+
+          <!-- WIRES -->
+          <!-- 3.3V → POT VCC (red) -->
+          <path d="M32 92 L280 92 L280 105 L310 105" class="wire-3v3"/>
+          <circle cx="32" cy="92" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <!-- GND → POT GND + LED GND (black) -->
+          <path d="M32 108 L260 108 L260 240 L564 240 L564 225" class="wire-gnd"/>
+          <path d="M260 108 L260 50 L380 50 L380 105" class="wire-gnd" stroke-dasharray="3,2"/>
+          <circle cx="32" cy="108" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <circle cx="380" cy="105" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <!-- GPIO33 (blue) → LED anode -->
+          <path d="M32 124 L240 124 L240 130 L546 130" class="wire-data"/>
+          <circle cx="32" cy="124" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+          <circle cx="546" cy="130" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+          <!-- GPIO15 (yellow) → POT Signal -->
+          <path d="M32 140 L290 140 L290 145 L350 145" class="wire-data2"/>
+          <circle cx="32" cy="140" r="3.5" fill="#FFD700" class="wire-dot"/>
+          <circle cx="350" cy="145" r="3.5" fill="#FFD700" class="wire-dot"/>
+
+          <!-- Labels -->
+          <text x="140" y="122" class="comp-sublabel" fill="#4A9FFF">→ LED anode</text>
+          <text x="140" y="138" class="comp-sublabel" fill="#FFD700">→ POT signal</text>
+          <text x="140" y="90" class="comp-sublabel" fill="#FF6B6B">→ POT VCC</text>
+        </svg>
+        <div class="wire-legend">
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B"></div>3.3V (Power)</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A4A4A"></div>GND</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A9FFF"></div>GPIO33 → LED</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FFD700"></div>GPIO15 → POT Signal</div>
+        </div>
+      </div>
+
+      <div class="code-block"><div class="code-tag">LED Blink — Arduino</div><pre><span class="kw">#define</span> LED <span class="num">33</span>
+<span class="kw">void</span> <span class="fn">setup</span>() { <span class="fn">pinMode</span>(LED, OUTPUT); }
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(LED, HIGH); <span class="fn">delay</span>(<span class="num">1000</span>);
+  <span class="fn">digitalWrite</span>(LED, LOW);  <span class="fn">delay</span>(<span class="num">1000</span>);
+}</pre></div>
+
+      <div class="code-block"><div class="code-tag">LED + Potensiometer</div><pre><span class="kw">#define</span> POTENTIOMETER_PIN <span class="num">15</span>
+<span class="kw">#define</span> LED_PIN <span class="num">33</span>
+<span class="kw">#define</span> VOLTAGE_THRESHOLD <span class="num">2.5</span>
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.begin(<span class="num">9600</span>);
+  <span class="fn">analogSetAttenuation</span>(ADC_11db); <span class="cm">// baca 0–3.3V penuh</span>
+  <span class="fn">pinMode</span>(LED_PIN, OUTPUT);
+}
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">int</span> val = <span class="fn">analogRead</span>(POTENTIOMETER_PIN); <span class="cm">// 0–4095</span>
+  <span class="kw">float</span> volt = <span class="fn">map</span>(val, <span class="num">0</span>, <span class="num">4095</span>, <span class="num">0</span>, <span class="num">5</span>);  <span class="cm">// skala ke 0–5V</span>
+  <span class="fn">digitalWrite</span>(LED_PIN, volt > VOLTAGE_THRESHOLD ? HIGH : LOW);
+}</pre></div>
+    </div></div>
+
+    <!-- SIMULATOR -->
+    <div class="card"><div class="card-header"><div class="card-icon">🎮</div><div><div class="card-title">Simulator LED Blink</div><div class="card-subtitle">Coba langsung interaktif!</div></div></div>
+    <div class="card-body">
+      <div class="sim-container">
+        <div class="sim-title">🔬 SIMULATOR — LED BLINK</div>
+        <div class="sim-board">
+          <div class="esp32-chip"><div class="chip-label">ESP32</div><div class="chip-pins"><div class="pin" id="pin33" title="GPIO 33">33</div><div class="pin" title="GPIO 15">15</div><div class="pin" title="GND">GND</div><div class="pin" title="3.3V">3V3</div></div></div>
+          <svg width="50" height="30" viewBox="0 0 50 30"><line x1="0" y1="15" x2="50" y2="15" stroke="#4A9FFF" stroke-width="2" stroke-dasharray="5,3"/></svg>
+          <div class="led-component"><div class="led-bulb" id="simLed"></div><div class="led-legs"><div class="led-leg"></div><div class="led-leg"></div></div><div class="led-label">LED<br>GPIO33</div></div>
+          <div style="margin-left:10px;"><div class="sim-slider-row"><span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--sage)">Delay:</span><input type="range" class="sim-slider" id="delaySlider" min="100" max="3000" value="1000"><span class="sim-val" id="delayVal">1000ms</span></div></div>
+        </div>
+        <div class="sim-controls">
+          <button class="sim-btn run" onclick="startLedSim()">▶ Jalankan</button>
+          <button class="sim-btn stop" onclick="stopLedSim()">■ Stop</button>
+          <button class="sim-btn reset" onclick="resetLedSim()">↺ Reset</button>
+        </div>
+        <div class="sim-output" id="simOutput">// Klik "Jalankan"...</div>
+      </div>
+    </div></div>
+
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis — LED & GPIO</h3><div class="quiz-score-badge" id="score-p2">Belum mulai</div></div><div class="quiz-body" id="quiz-p2"></div></div>
+    <div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">Latihan Essay — P2</div></div></div><div class="card-body" id="essay-p2"></div></div>
+    <button class="chapter-done-btn" onclick="markDone('p2',this)">✅ Tandai Bab Selesai</button>
+    </div>
+  </div>
+
+  <!-- ====== P3 ====== -->
+  <div id="p3" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Praktikum 3</div><h1>Sensor & Aktuator I 🌡️</h1><p>DHT11 · HC-SR04 · PIR · Flame — lengkap dengan wiring diagram</p></div></div>
+    <div style="padding:32px">
+    <div class="chapter-nav">
+      <button class="chapter-tab active" onclick="switchTab('p3','dht11',this)">🌡️ DHT11</button>
+      <button class="chapter-tab" onclick="switchTab('p3','ultrasonic',this)">📏 HC-SR04</button>
+      <button class="chapter-tab" onclick="switchTab('p3','pir',this)">👁️ PIR</button>
+      <button class="chapter-tab" onclick="switchTab('p3','flame',this)">🔥 Flame</button>
+    </div>
+
+    <!-- DHT11 -->
+    <div id="p3-dht11">
+    <div class="card"><div class="card-header"><div class="card-icon">🌡️</div><div><div class="card-title">DHT11 — Suhu & Kelembaban</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING DHT11 → ESP32 (GPIO 2)</div>
+        <svg class="wiring-svg" viewBox="0 0 580 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- ESP32 -->
+          <rect x="20" y="40" width="180" height="160" rx="10" class="comp-esp32"/>
+          <text x="110" y="58" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="72" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="38" y="79" class="comp-pin">3.3V</text>
+          <rect x="20" y="88" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="95" class="comp-pin">GND</text>
+          <rect x="20" y="104" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="38" y="111" class="comp-pin">GPIO 2 (DATA)</text>
+
+          <!-- DHT11 sensor body -->
+          <rect x="400" y="60" width="80" height="100" rx="8" class="comp-sensor"/>
+          <text x="440" y="82" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">DHT11</text>
+          <!-- sensor grill pattern -->
+          <rect x="408" y="88" width="64" height="35" rx="4" fill="#0F0F2A" stroke="#3A3A6A" stroke-width="1"/>
+          <line x1="418" y1="88" x2="418" y2="123" stroke="#2A2A5A" stroke-width="1"/>
+          <line x1="430" y1="88" x2="430" y2="123" stroke="#2A2A5A" stroke-width="1"/>
+          <line x1="442" y1="88" x2="442" y2="123" stroke="#2A2A5A" stroke-width="1"/>
+          <line x1="454" y1="88" x2="454" y2="123" stroke="#2A2A5A" stroke-width="1"/>
+          <line x1="408" y1="100" x2="472" y2="100" stroke="#2A2A5A" stroke-width="1"/>
+          <line x1="408" y1="111" x2="472" y2="111" stroke="#2A2A5A" stroke-width="1"/>
+          <!-- DHT11 Pins bottom -->
+          <text x="415" y="172" class="comp-sublabel" text-anchor="middle">VCC</text>
+          <text x="440" y="172" class="comp-sublabel" text-anchor="middle">DATA</text>
+          <text x="465" y="172" class="comp-sublabel" text-anchor="middle">GND</text>
+          <line x1="415" y1="160" x2="415" y2="175" class="leg-line"/>
+          <line x1="440" y1="160" x2="440" y2="175" class="leg-line"/>
+          <line x1="465" y1="160" x2="465" y2="175" class="leg-line"/>
+          <rect x="408" y="156" width="12" height="6" rx="2" fill="#C8A96E"/>
+          <rect x="433" y="156" width="12" height="6" rx="2" fill="#4A9FFF"/>
+          <rect x="458" y="156" width="12" height="6" rx="2" fill="#4A4A4A"/>
+
+          <!-- Pull-up Resistor 10kΩ -->
+          <line x1="440" y1="185" x2="440" y2="195" class="leg-line"/>
+          <rect x="432" y="195" width="16" height="22" rx="3" class="resistor-body"/>
+          <text x="460" y="208" class="comp-sublabel" fill="#C8A96E">10kΩ</text>
+          <text x="460" y="218" class="comp-sublabel" fill="#C8A96E">pull-up</text>
+          <line x1="440" y1="217" x2="440" y2="225" class="leg-line"/>
+
+          <!-- WIRES -->
+          <!-- 3.3V → VCC (red) -->
+          <path d="M32 76 L370 76 L370 159 L408 159" class="wire-3v3"/>
+          <circle cx="32" cy="76" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <!-- 3.3V → pull-up top -->
+          <path d="M370 76 L370 225 L440 225" class="wire-3v3" stroke-dasharray="4,2"/>
+          <circle cx="370" cy="76" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <!-- GND → GND (black) -->
+          <path d="M32 92 L350 92 L350 159 L458 159" class="wire-gnd"/>
+          <circle cx="32" cy="92" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <!-- GPIO2 → DATA (blue) -->
+          <path d="M32 108 L330 108 L330 159 L433 159" class="wire-data"/>
+          <circle cx="32" cy="108" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+
+          <text x="240" y="105" class="comp-sublabel" fill="#4A9FFF">GPIO2 → DATA</text>
+          <text x="240" y="90" class="comp-sublabel" fill="#4A4A4A">GND</text>
+          <text x="240" y="74" class="comp-sublabel" fill="#FF6B6B">3.3V → VCC</text>
+        </svg>
+        <div class="wire-legend">
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B"></div>3.3V/VCC</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A4A4A"></div>GND</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A9FFF"></div>GPIO2 → DATA</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B;opacity:0.5"></div>3.3V pull-up (10kΩ)</div>
+        </div>
+      </div>
+      <div class="warn-box"><strong>⚠️ Error Boot Mode saat Upload:</strong> Lepas kabel DATA DHT11 dari GPIO2 dulu sebelum upload kode ke ESP32. Sambungkan kembali setelah upload selesai. GPIO2 digunakan untuk proses booting ESP32!</div>
+      <div class="code-block"><div class="code-tag">DHT11 — Arduino</div><pre><span class="kw">#include</span> <span class="str">&lt;DHT.h&gt;</span>
+<span class="kw">#define</span> DHTTYPE DHT11
+<span class="kw">#define</span> DHT11_PIN <span class="num">2</span>
+DHT <span class="fn">dht11</span>(DHT11_PIN, DHT11);
+<span class="kw">void</span> <span class="fn">setup</span>() { <span class="fn">Serial</span>.begin(<span class="num">9600</span>); dht11.<span class="fn">begin</span>(); }
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">float</span> humi = dht11.<span class="fn">readHumidity</span>();
+  <span class="kw">float</span> tempC = dht11.<span class="fn">readTemperature</span>();
+  <span class="kw">if</span> (<span class="fn">isnan</span>(tempC) || <span class="fn">isnan</span>(humi)) { <span class="fn">Serial</span>.println(<span class="str">"Error!"</span>); <span class="kw">return</span>; }
+  <span class="fn">Serial</span>.print(<span class="str">"Suhu: "</span>); <span class="fn">Serial</span>.print(tempC); <span class="fn">Serial</span>.println(<span class="str">"°C"</span>);
+  <span class="fn">Serial</span>.print(<span class="str">"Kelembaban: "</span>); <span class="fn">Serial</span>.println(humi);
+  <span class="fn">delay</span>(<span class="num">2000</span>);
+}</pre></div>
+    </div></div>
+    </div>
+
+    <!-- HC-SR04 -->
+    <div id="p3-ultrasonic" style="display:none">
+    <div class="card"><div class="card-header"><div class="card-icon">📏</div><div><div class="card-title">HC-SR04 — Sensor Ultrasonik</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING HC-SR04 → ESP32</div>
+        <svg class="wiring-svg" viewBox="0 0 600 210" xmlns="http://www.w3.org/2000/svg">
+          <!-- ESP32 -->
+          <rect x="20" y="30" width="180" height="170" rx="10" class="comp-esp32"/>
+          <text x="110" y="50" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="65" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="38" y="72" class="comp-pin">VIN (5V)</text>
+          <rect x="20" y="82" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="89" class="comp-pin">GND</text>
+          <rect x="20" y="99" width="12" height="8" rx="2" fill="#FFD700"/>
+          <text x="38" y="106" class="comp-pin">GPIO12 (TRIG)</text>
+          <rect x="20" y="116" width="12" height="8" rx="2" fill="#FF69B4"/>
+          <text x="38" y="123" class="comp-pin">GPIO27 (ECHO)</text>
+
+          <!-- HC-SR04 body -->
+          <rect x="400" y="50" width="140" height="100" rx="8" class="comp-sensor"/>
+          <text x="470" y="70" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">HC-SR04</text>
+          <!-- Two transducers -->
+          <ellipse cx="440" cy="105" rx="22" ry="22" fill="#1A1A4A" stroke="#4A4A9A" stroke-width="2"/>
+          <ellipse cx="440" cy="105" rx="14" ry="14" fill="#0A0A2A" stroke="#3A3A7A" stroke-width="1"/>
+          <text x="440" y="109" text-anchor="middle" class="comp-sublabel">T</text>
+          <ellipse cx="500" cy="105" rx="22" ry="22" fill="#1A1A4A" stroke="#4A4A9A" stroke-width="2"/>
+          <ellipse cx="500" cy="105" rx="14" ry="14" fill="#0A0A2A" stroke="#3A3A7A" stroke-width="1"/>
+          <text x="500" y="109" text-anchor="middle" class="comp-sublabel">R</text>
+          <text x="440" y="122" text-anchor="middle" class="comp-sublabel" fill="#8FAF78">TRIG</text>
+          <text x="500" y="122" text-anchor="middle" class="comp-sublabel" fill="#8FAF78">ECHO</text>
+
+          <!-- HC-SR04 pins top -->
+          <text x="415" y="45" class="comp-sublabel" text-anchor="middle">VCC</text>
+          <text x="440" y="45" class="comp-sublabel" text-anchor="middle">TRIG</text>
+          <text x="465" y="45" class="comp-sublabel" text-anchor="middle">ECHO</text>
+          <text x="490" y="45" class="comp-sublabel" text-anchor="middle">GND</text>
+          <rect x="408" y="48" width="10" height="6" rx="2" fill="#FF6B6B"/>
+          <rect x="433" y="48" width="10" height="6" rx="2" fill="#FFD700"/>
+          <rect x="458" y="48" width="10" height="6" rx="2" fill="#FF69B4"/>
+          <rect x="483" y="48" width="10" height="6" rx="2" fill="#4A4A4A"/>
+
+          <!-- WIRES -->
+          <path d="M32 69 L380 69 L380 51 L408 51" class="wire-3v3"/>
+          <circle cx="32" cy="69" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <path d="M32 86 L360 86 L360 51 L483 51" class="wire-gnd"/>
+          <circle cx="32" cy="86" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <path d="M32 103 L340 103 L340 51 L433 51" class="wire-data2"/>
+          <circle cx="32" cy="103" r="3.5" fill="#FFD700" class="wire-dot"/>
+          <path d="M32 120 L320 120 L320 51 L458 51" class="wire-data3"/>
+          <circle cx="32" cy="120" r="3.5" fill="#FF69B4" class="wire-dot"/>
+
+          <text x="220" y="67" class="comp-sublabel" fill="#FF6B6B">VIN → VCC</text>
+          <text x="220" y="84" class="comp-sublabel" fill="#4A4A4A">GND</text>
+          <text x="220" y="101" class="comp-sublabel" fill="#FFD700">GPIO12 → TRIG</text>
+          <text x="220" y="118" class="comp-sublabel" fill="#FF69B4">GPIO27 → ECHO</text>
+        </svg>
+        <div class="wire-legend">
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B"></div>VIN 5V → VCC</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A4A4A"></div>GND</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FFD700"></div>GPIO12 → TRIG</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FF69B4"></div>GPIO27 → ECHO</div>
+        </div>
+      </div>
+      <div class="highlight-box"><strong>📐 Rumus Jarak HC-SR04:</strong><br><code style="font-family:'DM Mono',monospace;font-size:13px">distance = duration × 0.034 / 2</code><br>Dibagi 2 karena suara pergi ke objek lalu balik ke sensor (2× jarak sebenarnya).<br>Kecepatan suara = 0.034 cm/µs = 340 m/s</div>
+      <div class="code-block"><div class="code-tag">HC-SR04 — Arduino</div><pre><span class="kw">#define</span> trigPin <span class="num">12</span>
+<span class="kw">#define</span> echoPin <span class="num">27</span>
+<span class="kw">long</span> duration; <span class="kw">int</span> distance;
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.begin(<span class="num">9600</span>);
+  <span class="fn">pinMode</span>(trigPin, OUTPUT); <span class="fn">pinMode</span>(echoPin, INPUT);
+}
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(trigPin, HIGH); <span class="fn">delayMicroseconds</span>(<span class="num">10</span>); <span class="fn">digitalWrite</span>(trigPin, LOW);
+  duration = <span class="fn">pulseIn</span>(echoPin, HIGH);
+  distance = duration * <span class="num">0.034</span> / <span class="num">2</span>; <span class="cm">// rumus jarak!</span>
+  <span class="fn">Serial</span>.print(<span class="str">"Jarak: "</span>); <span class="fn">Serial</span>.print(distance); <span class="fn">Serial</span>.println(<span class="str">" cm"</span>);
+  <span class="fn">delay</span>(<span class="num">500</span>);
+}</pre></div>
+    </div></div>
+    </div>
+
+    <!-- PIR -->
+    <div id="p3-pir" style="display:none">
+    <div class="card"><div class="card-header"><div class="card-icon">👁️</div><div><div class="card-title">PIR — Sensor Gerak</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING PIR → ESP32 (GPIO 27)</div>
+        <svg class="wiring-svg" viewBox="0 0 560 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="180" height="150" rx="10" class="comp-esp32"/>
+          <text x="110" y="50" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="66" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="38" y="73" class="comp-pin">5V / VIN</text>
+          <rect x="20" y="83" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="90" class="comp-pin">GND</text>
+          <rect x="20" y="100" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="38" y="107" class="comp-pin">GPIO 27 (OUT)</text>
+
+          <!-- PIR body - dome shape -->
+          <rect x="390" y="60" width="100" height="80" rx="10" class="comp-sensor"/>
+          <ellipse cx="440" cy="95" rx="30" ry="30" fill="#2A2A5A" stroke="#5A5AAA" stroke-width="2"/>
+          <ellipse cx="440" cy="95" rx="22" ry="22" fill="#1A1A4A"/>
+          <ellipse cx="440" cy="95" rx="14" ry="14" fill="#0A0A2A" stroke="#4A4AAA" stroke-width="1"/>
+          <text x="440" y="99" text-anchor="middle" class="comp-sublabel" font-size="8">PIR</text>
+          <text x="440" y="148" text-anchor="middle" class="comp-label">HC-SR501</text>
+
+          <!-- PIR pins -->
+          <text x="403" y="155" class="comp-sublabel">VCC</text>
+          <text x="432" y="155" class="comp-sublabel">OUT</text>
+          <text x="460" y="155" class="comp-sublabel">GND</text>
+          <rect x="398" y="143" width="10" height="6" rx="2" fill="#FF6B6B"/>
+          <rect x="430" y="143" width="10" height="6" rx="2" fill="#4A9FFF"/>
+          <rect x="462" y="143" width="10" height="6" rx="2" fill="#4A4A4A"/>
+          <line x1="403" y1="149" x2="403" y2="162" class="leg-line"/>
+          <line x1="435" y1="149" x2="435" y2="162" class="leg-line"/>
+          <line x1="467" y1="149" x2="467" y2="162" class="leg-line"/>
+
+          <!-- Wires -->
+          <path d="M32 70 L370 70 L370 146 L398 146" class="wire-3v3"/>
+          <circle cx="32" cy="70" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <path d="M32 87 L350 87 L350 146 L462 146" class="wire-gnd"/>
+          <circle cx="32" cy="87" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <path d="M32 104 L330 104 L330 146 L430 146" class="wire-data"/>
+          <circle cx="32" cy="104" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+
+          <text x="210" y="68" class="comp-sublabel" fill="#FF6B6B">5V → VCC</text>
+          <text x="210" y="85" class="comp-sublabel" fill="#4A4A4A">GND</text>
+          <text x="210" y="102" class="comp-sublabel" fill="#4A9FFF">GPIO27 ← OUT</text>
+        </svg>
+      </div>
+      <div class="code-block"><div class="code-tag">PIR Sensor</div><pre><span class="kw">const int</span> pirPin = <span class="num">27</span>;
+<span class="kw">void</span> <span class="fn">setup</span>() { <span class="fn">pinMode</span>(pirPin, INPUT); <span class="fn">Serial</span>.begin(<span class="num">115200</span>); }
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">int</span> motion = <span class="fn">digitalRead</span>(pirPin);
+  <span class="fn">Serial</span>.println(motion == HIGH ? <span class="str">"Gerakan Terdeteksi!"</span> : <span class="str">"Aman"</span>);
+  <span class="fn">delay</span>(<span class="num">100</span>);
+}</pre></div>
+    </div></div>
+    </div>
+
+    <!-- FLAME -->
+    <div id="p3-flame" style="display:none">
+    <div class="card"><div class="card-header"><div class="card-icon">🔥</div><div><div class="card-title">Flame Sensor — Sensor Api</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING FLAME SENSOR → ESP32</div>
+        <svg class="wiring-svg" viewBox="0 0 580 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="180" height="160" rx="10" class="comp-esp32"/>
+          <text x="110" y="50" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="66" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="38" y="73" class="comp-pin">3.3V</text>
+          <rect x="20" y="83" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="90" class="comp-pin">GND</text>
+          <rect x="20" y="100" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="38" y="107" class="comp-pin">GPIO 2 (DO)</text>
+          <rect x="20" y="117" width="12" height="8" rx="2" fill="#FFD700"/>
+          <text x="38" y="124" class="comp-pin">GPIO 15 (AO)</text>
+
+          <!-- Flame sensor body -->
+          <rect x="400" y="50" width="120" height="100" rx="8" class="comp-sensor"/>
+          <text x="460" y="70" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">FLAME SENSOR</text>
+          <!-- IR detector symbol -->
+          <rect x="420" y="78" width="20" height="30" rx="3" fill="#0A0A1A" stroke="#3A3A6A" stroke-width="1"/>
+          <text x="430" y="97" text-anchor="middle" class="comp-sublabel">IR</text>
+          <text x="430" y="110" text-anchor="middle" class="comp-sublabel">detect</text>
+          <!-- Potentiometer trim -->
+          <circle cx="480" cy="95" r="12" fill="#2A2A1A" stroke="#6A6A2A" stroke-width="1.5"/>
+          <line x1="480" y1="83" x2="480" y2="107" stroke="#AAA" stroke-width="1"/>
+          <text x="480" y="116" text-anchor="middle" class="comp-sublabel">SENS</text>
+
+          <!-- Pins -->
+          <text x="415" y="45" class="comp-sublabel">VCC</text>
+          <text x="435" y="45" class="comp-sublabel">GND</text>
+          <text x="455" y="45" class="comp-sublabel">DO</text>
+          <text x="475" y="45" class="comp-sublabel">AO</text>
+          <rect x="408" y="48" width="10" height="6" rx="2" fill="#FF6B6B"/>
+          <rect x="428" y="48" width="10" height="6" rx="2" fill="#4A4A4A"/>
+          <rect x="448" y="48" width="10" height="6" rx="2" fill="#4A9FFF"/>
+          <rect x="468" y="48" width="10" height="6" rx="2" fill="#FFD700"/>
+
+          <!-- Wires -->
+          <path d="M32 70 L380 70 L380 51 L408 51" class="wire-3v3"/>
+          <circle cx="32" cy="70" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <path d="M32 87 L360 87 L360 51 L428 51" class="wire-gnd"/>
+          <circle cx="32" cy="87" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <path d="M32 104 L340 104 L340 51 L448 51" class="wire-data"/>
+          <circle cx="32" cy="104" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+          <path d="M32 121 L320 121 L320 51 L468 51" class="wire-data2"/>
+          <circle cx="32" cy="121" r="3.5" fill="#FFD700" class="wire-dot"/>
+
+          <text x="220" y="68" class="comp-sublabel" fill="#FF6B6B">3.3V → VCC</text>
+          <text x="220" y="85" class="comp-sublabel" fill="#4A4A4A">GND</text>
+          <text x="220" y="102" class="comp-sublabel" fill="#4A9FFF">GPIO2 ← DO (digital)</text>
+          <text x="220" y="119" class="comp-sublabel" fill="#FFD700">GPIO15 ← AO (analog)</text>
+        </svg>
+      </div>
+      <div class="warn-box"><strong>⚠️ Logika TERBALIK pada DO:</strong> DO = HIGH saat <em>tidak ada api</em>, DO = LOW saat <em>ada api</em>. Ini berbeda dari sensor lain!</div>
+      <div class="code-block"><div class="code-tag">Flame Sensor</div><pre><span class="kw">#define</span> DO_PIN <span class="num">2</span>
+<span class="kw">void</span> <span class="fn">setup</span>() { <span class="fn">Serial</span>.begin(<span class="num">9600</span>); <span class="fn">pinMode</span>(DO_PIN, INPUT); }
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// Ingat: HIGH = tidak ada api, LOW = ada api!</span>
+  <span class="fn">Serial</span>.println(<span class="fn">digitalRead</span>(DO_PIN)==HIGH ? <span class="str">"Tidak ada api"</span> : <span class="str">"API!"</span>);
+}</pre></div>
+    </div></div>
+    </div>
+
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis — Sensor & Aktuator</h3><div class="quiz-score-badge" id="score-p3">Belum mulai</div></div><div class="quiz-body" id="quiz-p3"></div></div>
+    <div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">Latihan Essay — P3</div></div></div><div class="card-body" id="essay-p3"></div></div>
+    <button class="chapter-done-btn" onclick="markDone('p3',this)">✅ Tandai Bab Selesai</button>
+    </div>
+  </div>
+
+  <!-- ====== P4 ====== -->
+  <div id="p4" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Praktikum 4</div><h1>Traffic Light, Buzzer, LCD & Servo 🚦</h1><p>Aktuator lengkap dengan wiring diagram dan simulasi</p></div></div>
+    <div style="padding:32px">
+    <div class="chapter-nav">
+      <button class="chapter-tab active" onclick="switchTab('p4','tl',this)">🚦 Traffic Light</button>
+      <button class="chapter-tab" onclick="switchTab('p4','buzz',this)">🔊 Buzzer</button>
+      <button class="chapter-tab" onclick="switchTab('p4','lcd',this)">🖥️ LCD I2C</button>
+      <button class="chapter-tab" onclick="switchTab('p4','servo',this)">⚙️ Servo</button>
+    </div>
+
+    <div id="p4-tl">
+    <div class="card"><div class="card-header"><div class="card-icon">🚦</div><div><div class="card-title">Traffic Light Module + Wiring</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING TRAFFIC LIGHT → ESP32</div>
+        <svg class="wiring-svg" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="180" height="170" rx="10" class="comp-esp32"/>
+          <text x="110" y="50" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="66" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="73" class="comp-pin">GND</text>
+          <rect x="20" y="83" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="38" y="90" class="comp-pin">GPIO25 (RED)</text>
+          <rect x="20" y="100" width="12" height="8" rx="2" fill="#FFD700"/>
+          <text x="38" y="107" class="comp-pin">GPIO26 (YELLOW)</text>
+          <rect x="20" y="117" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="38" y="124" class="comp-pin">GPIO27 (GREEN)</text>
+
+          <!-- Traffic light housing -->
+          <rect x="420" y="30" width="70" height="170" rx="10" fill="#1A1A1A" stroke="#3A3A3A" stroke-width="2"/>
+          <text x="455" y="48" text-anchor="middle" class="comp-label">TRAFFIC</text>
+          <text x="455" y="60" text-anchor="middle" class="comp-label">LIGHT</text>
+          <!-- Red LED -->
+          <circle cx="455" cy="88" r="20" fill="#3A1A1A" stroke="#5A2A2A" stroke-width="1.5"/>
+          <circle cx="455" cy="88" r="14" id="tlR2" fill="#cc0000" opacity="0.7"/>
+          <text x="455" y="92" text-anchor="middle" class="comp-sublabel">R</text>
+          <!-- Yellow LED -->
+          <circle cx="455" cy="135" r="20" fill="#3A3A1A" stroke="#5A5A2A" stroke-width="1.5"/>
+          <circle cx="455" cy="135" r="14" fill="#aaaa00" opacity="0.5"/>
+          <text x="455" y="139" text-anchor="middle" class="comp-sublabel">Y</text>
+          <!-- Green LED -->
+          <circle cx="455" cy="182" r="20" fill="#1A3A1A" stroke="#2A5A2A" stroke-width="1.5"/>
+          <circle cx="455" cy="182" r="14" fill="#00aa00" opacity="0.5"/>
+          <text x="455" y="186" text-anchor="middle" class="comp-sublabel">G</text>
+          <!-- Module pins right side -->
+          <rect x="490" y="62" width="10" height="6" rx="2" fill="#4A4A4A"/>
+          <rect x="490" y="76" width="10" height="6" rx="2" fill="#FF6B6B"/>
+          <rect x="490" y="90" width="10" height="6" rx="2" fill="#FFD700"/>
+          <rect x="490" y="104" width="10" height="6" rx="2" fill="#4A9FFF"/>
+          <text x="505" y="67" class="comp-sublabel">GND</text>
+          <text x="505" y="81" class="comp-sublabel">R</text>
+          <text x="505" y="95" class="comp-sublabel">Y</text>
+          <text x="505" y="109" class="comp-sublabel">G</text>
+
+          <!-- Wires -->
+          <path d="M32 70 L380 70 L380 65 L490 65" class="wire-gnd"/>
+          <circle cx="32" cy="70" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <path d="M32 87 L360 87 L360 79 L490 79" class="wire-3v3" style="stroke:#FF6B6B"/>
+          <circle cx="32" cy="87" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <path d="M32 104 L340 104 L340 93 L490 93" class="wire-data2"/>
+          <circle cx="32" cy="104" r="3.5" fill="#FFD700" class="wire-dot"/>
+          <path d="M32 121 L320 121 L320 107 L490 107" class="wire-data"/>
+          <circle cx="32" cy="121" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+
+          <text x="220" y="68" class="comp-sublabel" fill="#4A4A4A">GND</text>
+          <text x="220" y="85" class="comp-sublabel" fill="#FF6B6B">GPIO25 → R</text>
+          <text x="220" y="102" class="comp-sublabel" fill="#FFD700">GPIO26 → Y</text>
+          <text x="220" y="119" class="comp-sublabel" fill="#4A9FFF">GPIO27 → G</text>
+        </svg>
+        <div class="wire-legend">
+          <div class="legend-item"><div class="legend-line" style="background:#4A4A4A"></div>GND (Common)</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B"></div>GPIO25 → Merah</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FFD700"></div>GPIO26 → Kuning</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A9FFF"></div>GPIO27 → Hijau</div>
+        </div>
+      </div>
+
+      <!-- Traffic Light Simulator -->
+      <div class="sim-container">
+        <div class="sim-title">🔬 SIMULATOR TRAFFIC LIGHT</div>
+        <div class="sim-board" style="justify-content:center;gap:30px">
+          <div style="background:#2A3D26;border:2px solid #3A5030;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;">
+            <div class="led-bulb red" id="tlRed" style="width:46px;height:46px;"></div>
+            <div class="led-bulb yellow" id="tlYellow" style="width:46px;height:46px;"></div>
+            <div class="led-bulb green" id="tlGreen" style="width:46px;height:46px;"></div>
+          </div>
+          <div>
+            <div id="tlStatus" style="font-family:'DM Mono',monospace;font-size:14px;color:var(--sage);margin-bottom:8px">Status: OFF</div>
+            <div id="tlTimer" style="font-family:'DM Mono',monospace;font-size:12px;color:#5C7A50">GPIO25=LOW GPIO26=LOW GPIO27=LOW</div>
+          </div>
+        </div>
+        <div class="sim-controls">
+          <button class="sim-btn run" onclick="startTrafficSim()">▶ Jalankan</button>
+          <button class="sim-btn stop" onclick="stopTrafficSim()">■ Stop</button>
+        </div>
+      </div>
+
+      <div class="code-block"><div class="code-tag">Traffic Light Loop</div><pre><span class="kw">#define</span> PIN_RED <span class="num">25</span>; <span class="kw">#define</span> PIN_YELLOW <span class="num">26</span>; <span class="kw">#define</span> PIN_GREEN <span class="num">27</span>
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="fn">digitalWrite</span>(PIN_RED, HIGH); <span class="fn">digitalWrite</span>(PIN_YELLOW, LOW); <span class="fn">digitalWrite</span>(PIN_GREEN, LOW); <span class="fn">delay</span>(<span class="num">4000</span>);
+  <span class="fn">digitalWrite</span>(PIN_RED, LOW); <span class="fn">digitalWrite</span>(PIN_YELLOW, HIGH); <span class="fn">digitalWrite</span>(PIN_GREEN, LOW); <span class="fn">delay</span>(<span class="num">2000</span>);
+  <span class="fn">digitalWrite</span>(PIN_RED, LOW); <span class="fn">digitalWrite</span>(PIN_YELLOW, LOW); <span class="fn">digitalWrite</span>(PIN_GREEN, HIGH); <span class="fn">delay</span>(<span class="num">4000</span>);
+}</pre></div>
+    </div></div>
+    </div>
+
+    <div id="p4-buzz" style="display:none">
+    <div class="card"><div class="card-header"><div class="card-icon">🔊</div><div><div class="card-title">Buzzer Piezo — Menghasilkan Nada</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING BUZZER → ESP32 (GPIO 21)</div>
+        <svg class="wiring-svg" viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="170" height="140" rx="10" class="comp-esp32"/>
+          <text x="105" y="50" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="68" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="75" class="comp-pin">GND</text>
+          <rect x="20" y="85" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="38" y="92" class="comp-pin">GPIO21 (BUZZ)</text>
+
+          <!-- Buzzer body -->
+          <ellipse cx="420" cy="100" rx="50" ry="50" fill="#1A1A1A" stroke="#3A3A3A" stroke-width="2"/>
+          <ellipse cx="420" cy="100" rx="36" ry="36" fill="#2A2A2A" stroke="#4A4A4A" stroke-width="1"/>
+          <ellipse cx="420" cy="100" rx="20" ry="20" fill="#0A0A0A" stroke="#3A3A3A" stroke-width="1"/>
+          <text x="420" y="98" text-anchor="middle" class="comp-label" font-size="9">BUZZER</text>
+          <text x="420" y="110" text-anchor="middle" class="comp-sublabel">PIEZO</text>
+          <!-- + - labels -->
+          <text x="382" y="90" class="comp-sublabel" fill="#FF6B6B">+</text>
+          <text x="454" y="90" class="comp-sublabel" fill="#4A4A4A">−</text>
+          <line x1="386" y1="92" x2="370" y2="92" class="leg-line" style="stroke:#4A9FFF"/>
+          <line x1="455" y1="92" x2="470" y2="92" class="leg-line"/>
+
+          <!-- Wires -->
+          <path d="M32 72 L350 72 L350 92 L470 92" class="wire-gnd"/>
+          <circle cx="32" cy="72" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <path d="M32 89 L330 89 L330 92 L370 92" class="wire-data"/>
+          <circle cx="32" cy="89" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+
+          <text x="190" y="70" class="comp-sublabel" fill="#4A4A4A">GND → −</text>
+          <text x="190" y="87" class="comp-sublabel" fill="#4A9FFF">GPIO21 → +</text>
+        </svg>
+      </div>
+      <div class="highlight-box"><strong>🎵 Fungsi tone(pin, frekuensi, durasi_ms):</strong><br>
+        Do=261Hz, Re=294Hz, Mi=330Hz, Fa=349Hz, Sol=392Hz, La=440Hz, Si=494Hz<br>
+        Contoh: tone(21, 440, 500) = nada La selama 0.5 detik</div>
+      <div class="code-block"><div class="code-tag">Buzzer + Traffic Light</div><pre><span class="kw">#define</span> BUZZER_PIN <span class="num">21</span>
+<span class="cm">// Dalam loop(), tambahkan tone() setiap ganti warna:</span>
+<span class="fn">tone</span>(BUZZER_PIN, <span class="num">165</span>, <span class="num">200</span>); <span class="cm">// saat merah — nada rendah</span>
+<span class="fn">tone</span>(BUZZER_PIN, <span class="num">440</span>, <span class="num">200</span>); <span class="cm">// saat kuning — nada sedang</span>
+<span class="fn">tone</span>(BUZZER_PIN, <span class="num">880</span>, <span class="num">200</span>); <span class="cm">// saat hijau — nada tinggi</span></pre></div>
+    </div></div>
+    </div>
+
+    <div id="p4-lcd" style="display:none">
+    <div class="card"><div class="card-header"><div class="card-icon">🖥️</div><div><div class="card-title">LCD 16×2 + Modul I2C</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING LCD I2C → ESP32</div>
+        <svg class="wiring-svg" viewBox="0 0 620 200" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="180" height="150" rx="10" class="comp-esp32"/>
+          <text x="110" y="50" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="66" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="73" class="comp-pin">GND</text>
+          <rect x="20" y="83" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="38" y="90" class="comp-pin">VIN (5V)</text>
+          <rect x="20" y="100" width="12" height="8" rx="2" fill="#4A9FFF"/>
+          <text x="38" y="107" class="comp-pin">GPIO21 (SDA)</text>
+          <rect x="20" y="117" width="12" height="8" rx="2" fill="#FFD700"/>
+          <text x="38" y="124" class="comp-pin">GPIO22 (SCL)</text>
+
+          <!-- I2C Module -->
+          <rect x="350" y="70" width="70" height="80" rx="6" fill="#1A3A1A" stroke="#2A6A2A" stroke-width="1.5"/>
+          <text x="385" y="90" text-anchor="middle" class="comp-label" font-size="9">I2C</text>
+          <text x="385" y="102" text-anchor="middle" class="comp-label" font-size="9">MODULE</text>
+          <text x="385" y="114" text-anchor="middle" class="comp-sublabel">0x27</text>
+          <rect x="353" y="62" width="10" height="6" rx="2" fill="#4A4A4A"/>
+          <rect x="367" y="62" width="10" height="6" rx="2" fill="#FF6B6B"/>
+          <rect x="381" y="62" width="10" height="6" rx="2" fill="#4A9FFF"/>
+          <rect x="395" y="62" width="10" height="6" rx="2" fill="#FFD700"/>
+          <text x="358" y="58" class="comp-sublabel" text-anchor="middle">G</text>
+          <text x="372" y="58" class="comp-sublabel" text-anchor="middle">V</text>
+          <text x="386" y="58" class="comp-sublabel" text-anchor="middle">D</text>
+          <text x="400" y="58" class="comp-sublabel" text-anchor="middle">C</text>
+
+          <!-- LCD body -->
+          <rect x="435" y="55" width="160" height="100" rx="8" fill="#0A1A0A" stroke="#1A3A1A" stroke-width="2"/>
+          <rect x="445" y="65" width="140" height="28" rx="3" fill="#1A3A0A"/>
+          <text x="515" y="83" text-anchor="middle" class="comp-sublabel" fill="#4AFF4A">Praktikum LCD</text>
+          <rect x="445" y="98" width="140" height="28" rx="3" fill="#1A3A0A"/>
+          <text x="515" y="116" text-anchor="middle" class="comp-sublabel" fill="#4AFF4A">Kalian Keren!</text>
+          <text x="515" y="167" text-anchor="middle" class="comp-label">LCD 16×2</text>
+
+          <!-- I2C → LCD wires (short) -->
+          <path d="M420 100 L435 100" stroke="#888" stroke-width="2" stroke-dasharray="3,2"/>
+
+          <!-- ESP32 → I2C wires -->
+          <path d="M32 70 L330 70 L330 65 L353 65" class="wire-gnd"/>
+          <circle cx="32" cy="70" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <path d="M32 87 L310 87 L310 65 L367 65" class="wire-3v3" style="stroke:#FF6B6B"/>
+          <circle cx="32" cy="87" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <path d="M32 104 L290 104 L290 65 L381 65" class="wire-data"/>
+          <circle cx="32" cy="104" r="3.5" fill="#4A9FFF" class="wire-dot"/>
+          <path d="M32 121 L270 121 L270 65 L395 65" class="wire-data2"/>
+          <circle cx="32" cy="121" r="3.5" fill="#FFD700" class="wire-dot"/>
+
+          <text x="210" y="68" class="comp-sublabel" fill="#4A4A4A">GND</text>
+          <text x="210" y="85" class="comp-sublabel" fill="#FF6B6B">VIN 5V → VCC</text>
+          <text x="210" y="102" class="comp-sublabel" fill="#4A9FFF">GPIO21 → SDA</text>
+          <text x="210" y="119" class="comp-sublabel" fill="#FFD700">GPIO22 → SCL</text>
+        </svg>
+        <div class="wire-legend">
+          <div class="legend-item"><div class="legend-line" style="background:#4A4A4A"></div>GND</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B"></div>VIN 5V → VCC</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A9FFF"></div>GPIO21 → SDA (data)</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FFD700"></div>GPIO22 → SCL (clock)</div>
+        </div>
+      </div>
+      <div class="code-block"><div class="code-tag">LCD I2C — Arduino</div><pre><span class="kw">#include</span> <span class="str">&lt;Wire.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;LiquidCrystal_I2C.h&gt;</span>
+LiquidCrystal_I2C <span class="fn">lcd</span>(<span class="num">0x27</span>, <span class="num">16</span>, <span class="num">2</span>); <span class="cm">// addr, cols, rows</span>
+<span class="kw">void</span> <span class="fn">setup</span>() { Wire.<span class="fn">begin</span>(); lcd.<span class="fn">init</span>(); lcd.<span class="fn">backlight</span>(); }
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  lcd.<span class="fn">setCursor</span>(<span class="num">0</span>,<span class="num">0</span>); lcd.<span class="fn">print</span>(<span class="str">"Praktikum LCD"</span>);
+  lcd.<span class="fn">setCursor</span>(<span class="num">0</span>,<span class="num">1</span>); lcd.<span class="fn">print</span>(<span class="str">"Kalian Keren!"</span>);
+}</pre></div>
+    </div></div>
+    </div>
+
+    <div id="p4-servo" style="display:none">
+    <div class="card"><div class="card-header"><div class="card-icon">⚙️</div><div><div class="card-title">Servo Motor — GPIO5</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 WIRING SERVO → ESP32 (GPIO 5)</div>
+        <svg class="wiring-svg" viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="170" height="140" rx="10" class="comp-esp32"/>
+          <text x="105" y="50" text-anchor="middle" class="comp-label" font-size="11" font-weight="bold">ESP32</text>
+          <rect x="20" y="66" width="12" height="8" rx="2" fill="#FF6B6B"/>
+          <text x="38" y="73" class="comp-pin">VIN / 5V</text>
+          <rect x="20" y="83" width="12" height="8" rx="2" fill="#4A4A4A"/>
+          <text x="38" y="90" class="comp-pin">GND</text>
+          <rect x="20" y="100" width="12" height="8" rx="2" fill="#FFD700"/>
+          <text x="38" y="107" class="comp-pin">GPIO5 (SIG)</text>
+
+          <!-- Servo body -->
+          <rect x="380" y="55" width="110" height="90" rx="8" fill="#2A2A2A" stroke="#4A4A4A" stroke-width="2"/>
+          <text x="435" y="80" text-anchor="middle" class="comp-label">SERVO</text>
+          <!-- Servo horn -->
+          <ellipse cx="435" cy="105" rx="18" ry="18" fill="#1A1A1A" stroke="#5A5A5A" stroke-width="2"/>
+          <line x1="435" y1="87" x2="435" y2="75" stroke="#888" stroke-width="2"/>
+          <circle cx="435" cy="105" r="5" fill="#666"/>
+          <!-- Servo cable -->
+          <line x1="380" y1="80" x2="360" y2="80" style="stroke:#FF6B6B;stroke-width:2"/>
+          <line x1="380" y1="88" x2="360" y2="88" style="stroke:#4A4A4A;stroke-width:2"/>
+          <line x1="380" y1="96" x2="360" y2="96" style="stroke:#FFD700;stroke-width:2"/>
+          <text x="350" y="78" class="comp-sublabel" fill="#FF6B6B" text-anchor="end">PWR</text>
+          <text x="350" y="86" class="comp-sublabel" fill="#4A4A4A" text-anchor="end">GND</text>
+          <text x="350" y="94" class="comp-sublabel" fill="#FFD700" text-anchor="end">SIG</text>
+
+          <!-- Wires -->
+          <path d="M32 70 L300 70 L300 80 L360 80" class="wire-3v3" style="stroke:#FF6B6B"/>
+          <circle cx="32" cy="70" r="3.5" fill="#FF6B6B" class="wire-dot"/>
+          <path d="M32 87 L280 87 L280 88 L360 88" class="wire-gnd"/>
+          <circle cx="32" cy="87" r="3.5" fill="#4A4A4A" class="wire-dot"/>
+          <path d="M32 104 L260 104 L260 96 L360 96" class="wire-data2"/>
+          <circle cx="32" cy="104" r="3.5" fill="#FFD700" class="wire-dot"/>
+
+          <text x="195" y="68" class="comp-sublabel" fill="#FF6B6B">VIN → PWR (merah)</text>
+          <text x="195" y="85" class="comp-sublabel" fill="#4A4A4A">GND → GND (coklat/hitam)</text>
+          <text x="195" y="102" class="comp-sublabel" fill="#FFD700">GPIO5 → SIG (oranye)</text>
+        </svg>
+        <div class="wire-legend">
+          <div class="legend-item"><div class="legend-line" style="background:#FF6B6B"></div>VIN 5V → Kabel Merah Servo</div>
+          <div class="legend-item"><div class="legend-line" style="background:#4A4A4A"></div>GND → Kabel Coklat/Hitam</div>
+          <div class="legend-item"><div class="legend-line" style="background:#FFD700"></div>GPIO5 → Kabel Oranye (Signal)</div>
+        </div>
+      </div>
+      <div class="code-block"><div class="code-tag">Servo — Arduino</div><pre><span class="kw">#include</span> <span class="str">&lt;ESP32Servo.h&gt;</span>
+<span class="kw">#define</span> SERVO_PIN <span class="num">5</span>
+Servo servoMotor;
+<span class="kw">void</span> <span class="fn">setup</span>() { servoMotor.<span class="fn">attach</span>(SERVO_PIN); }
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">for</span> (<span class="kw">int</span> pos=<span class="num">0</span>; pos<=<span class="num">180</span>; pos++) { servoMotor.<span class="fn">write</span>(pos); <span class="fn">delay</span>(<span class="num">15</span>); }
+  <span class="kw">for</span> (<span class="kw">int</span> pos=<span class="num">180</span>; pos>=<span class="num">0</span>; pos--) { servoMotor.<span class="fn">write</span>(pos); <span class="fn">delay</span>(<span class="num">15</span>); }
+}</pre></div>
+    </div></div>
+    </div>
+
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis — P4</h3><div class="quiz-score-badge" id="score-p4">Belum mulai</div></div><div class="quiz-body" id="quiz-p4"></div></div>
+    <div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">Latihan Essay — P4</div></div></div><div class="card-body" id="essay-p4"></div></div>
+    <button class="chapter-done-btn" onclick="markDone('p4',this)">✅ Tandai Bab Selesai</button>
+    </div>
+  </div>
+
+  <!-- P5 P6 P7 simplified but complete -->
+  <div id="p5" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Praktikum 5</div><h1>WiFi & ThingSpeak 📶</h1><p>Kirim data sensor ke cloud IoT via HTTP POST</p></div></div>
+    <div style="padding:32px">
+    <div class="card"><div class="card-header"><div class="card-icon">🌐</div><div><div class="card-title">ThingSpeak + Wiring DHT11 + WiFi</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 ALUR DATA: ESP32 + DHT11 → WiFi → THINGSPEAK</div>
+        <svg class="wiring-svg" viewBox="0 0 680 130" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="130" height="70" rx="10" class="comp-esp32"/>
+          <text x="75" y="55" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">ESP32</text>
+          <text x="75" y="70" text-anchor="middle" class="comp-sublabel">+ DHT11</text>
+          <text x="75" y="84" text-anchor="middle" class="comp-sublabel">GPIO2</text>
+          <path d="M140 65 L200 65" stroke="#4A9FFF" stroke-width="2.5" marker-end="url(#a5)"/>
+          <defs><marker id="a5" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#4A9FFF"/></marker></defs>
+          <text x="170" y="57" text-anchor="middle" class="comp-sublabel" fill="#4A9FFF">HTTP POST</text>
+          <rect x="200" y="30" width="120" height="70" rx="10" fill="#1A1A3A" stroke="#3A3A7A" stroke-width="1.5"/>
+          <text x="260" y="55" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">WiFi Router</text>
+          <text x="260" y="70" text-anchor="middle" class="comp-sublabel">Internet</text>
+          <path d="M320 65 L380 65" stroke="#4A9FFF" stroke-width="2.5" marker-end="url(#a5)"/>
+          <rect x="380" y="30" width="130" height="70" rx="10" fill="#1A3A1A" stroke="#2A7A2A" stroke-width="1.5"/>
+          <text x="445" y="52" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">ThingSpeak</text>
+          <text x="445" y="67" text-anchor="middle" class="comp-sublabel">api.thingspeak.com</text>
+          <text x="445" y="80" text-anchor="middle" class="comp-sublabel">field1=suhu&field2=humi</text>
+          <path d="M510 65 L570 65" stroke="#4A9FFF" stroke-width="2.5" marker-end="url(#a5)"/>
+          <rect x="570" y="30" width="100" height="70" rx="10" fill="#2A1A3A" stroke="#6A3A9A" stroke-width="1.5"/>
+          <text x="620" y="55" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">Dashboard</text>
+          <text x="620" y="70" text-anchor="middle" class="comp-sublabel">📊 Grafik</text>
+          <text x="620" y="83" text-anchor="middle" class="comp-sublabel">Real-time</text>
+        </svg>
+      </div>
+      <div class="code-block"><div class="code-tag">ESP32 → ThingSpeak HTTP POST</div><pre><span class="kw">#include</span> <span class="str">&lt;WiFi.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;HTTPClient.h&gt;</span>
+<span class="kw">const char</span>* ssid = <span class="str">"NAMA_WIFI"</span>;
+<span class="kw">const char</span>* password = <span class="str">"PASSWORD"</span>;
+String apiKey = <span class="str">"API_KEY_KAMU"</span>;
+<span class="kw">const char</span>* server = <span class="str">"http://api.thingspeak.com/update"</span>;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  WiFi.<span class="fn">begin</span>(ssid, password);
+  <span class="kw">while</span>(WiFi.<span class="fn">status</span>() != WL_CONNECTED) { <span class="fn">delay</span>(<span class="num">500</span>); <span class="fn">Serial</span>.print(<span class="str">"."</span>); }
+}
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span>(WiFi.<span class="fn">status</span>() == WL_CONNECTED) {
+    WiFiClient client; HTTPClient http;
+    http.<span class="fn">begin</span>(client, server);
+    http.<span class="fn">addHeader</span>(<span class="str">"Content-Type"</span>, <span class="str">"application/x-www-form-urlencoded"</span>);
+    String data = <span class="str">"api_key="</span>+apiKey+<span class="str">"&field1="</span>+String(suhu)+<span class="str">"&field2="</span>+String(humi);
+    http.<span class="fn">POST</span>(data); http.<span class="fn">end</span>();
+  }
+  <span class="fn">delay</span>(<span class="num">15000</span>); <span class="cm">// minimal 15 detik!</span>
+}</pre></div>
+      <div class="warn-box"><strong>⚠️ Rate Limit ThingSpeak Free:</strong> Minimal 15 detik per pengiriman. Lebih cepat dari itu, request diabaikan server.</div>
+    </div></div>
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis — WiFi & Cloud</h3><div class="quiz-score-badge" id="score-p5">Belum mulai</div></div><div class="quiz-body" id="quiz-p5"></div></div>
+    <div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">Latihan Essay — P5</div></div></div><div class="card-body" id="essay-p5"></div></div>
+    <button class="chapter-done-btn" onclick="markDone('p5',this)">✅ Tandai Bab Selesai</button>
+    </div>
+  </div>
+
+  <div id="p6" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Praktikum 6</div><h1>Bluetooth ESP32 🔵</h1><p>Komunikasi nirkabel Master-Slave tanpa internet</p></div></div>
+    <div style="padding:32px">
+    <div class="card"><div class="card-header"><div class="card-icon">🔵</div><div><div class="card-title">Arsitektur Master-Slave + Wiring</div></div></div>
+    <div class="card-body">
+      <div class="wiring-container">
+        <div class="wiring-title">📐 SISTEM BLUETOOTH — SLAVE (DHT11) ↔ MASTER (LCD)</div>
+        <svg class="wiring-svg" viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- SLAVE side -->
+          <rect x="10" y="20" width="150" height="160" rx="10" class="comp-esp32"/>
+          <text x="85" y="40" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">ESP32 SLAVE</text>
+          <rect x="20" y="52" width="10" height="6" rx="2" fill="#FF6B6B"/>
+          <text x="36" y="58" class="comp-pin">3.3V → VCC</text>
+          <rect x="20" y="65" width="10" height="6" rx="2" fill="#4A4A4A"/>
+          <text x="36" y="71" class="comp-pin">GND</text>
+          <rect x="20" y="78" width="10" height="6" rx="2" fill="#4A9FFF"/>
+          <text x="36" y="84" class="comp-pin">GPIO2 → DATA</text>
+          <!-- DHT11 mini -->
+          <rect x="20" y="100" width="50" height="50" rx="5" class="comp-sensor"/>
+          <text x="45" y="120" text-anchor="middle" class="comp-sublabel">DHT11</text>
+          <text x="45" y="132" text-anchor="middle" class="comp-sublabel">Suhu &amp;</text>
+          <text x="45" y="143" text-anchor="middle" class="comp-sublabel">Humi</text>
+
+          <!-- BT link -->
+          <path d="M160 100 L230 100" stroke="#4A7AFF" stroke-width="2.5" stroke-dasharray="8,4"/>
+          <text x="195" y="90" text-anchor="middle" class="comp-sublabel" fill="#4A7AFF">Bluetooth</text>
+          <text x="195" y="100" class="comp-sublabel" fill="#4A7AFF" text-anchor="middle">Classic</text>
+          <text x="195" y="112" class="comp-sublabel" fill="#4A7AFF" text-anchor="middle">~10-100m</text>
+          <!-- BT symbol -->
+          <text x="195" y="128" text-anchor="middle" style="font-size:18px;fill:#4A7AFF">⬡</text>
+
+          <!-- MASTER side -->
+          <rect x="230" y="20" width="150" height="160" rx="10" fill="#1A2A3A" stroke="#2A4A6A" stroke-width="1.5"/>
+          <text x="305" y="40" text-anchor="middle" class="comp-label" font-size="10" font-weight="bold">ESP32 MASTER</text>
+          <rect x="240" y="52" width="10" height="6" rx="2" fill="#4A4A4A"/>
+          <text x="256" y="58" class="comp-pin" fill="#A0C8E8">GND</text>
+          <rect x="240" y="65" width="10" height="6" rx="2" fill="#FF6B6B"/>
+          <text x="256" y="71" class="comp-pin" fill="#A0C8E8">VIN → VCC</text>
+          <rect x="240" y="78" width="10" height="6" rx="2" fill="#4A9FFF"/>
+          <text x="256" y="84" class="comp-pin" fill="#A0C8E8">GPIO21 → SDA</text>
+          <rect x="240" y="91" width="10" height="6" rx="2" fill="#FFD700"/>
+          <text x="256" y="97" class="comp-pin" fill="#A0C8E8">GPIO22 → SCL</text>
+          <!-- LCD mini -->
+          <rect x="240" y="112" width="130" height="50" rx="5" fill="#0A1A0A" stroke="#1A3A1A" stroke-width="1.5"/>
+          <rect x="248" y="119" width="114" height="16" rx="2" fill="#1A3A0A"/>
+          <text x="305" y="131" text-anchor="middle" class="comp-sublabel" fill="#4AFF4A" font-size="7">Suhu: 28.5°C  Humi: 65%</text>
+          <rect x="248" y="138" width="114" height="16" rx="2" fill="#1A3A0A"/>
+          <text x="305" y="150" text-anchor="middle" class="comp-sublabel" fill="#4AFF4A" font-size="7">LCD 16x2 via I2C</text>
+
+          <!-- Code notes -->
+          <rect x="410" y="20" width="260" height="160" rx="10" fill="#0D1A0A"/>
+          <text x="540" y="40" text-anchor="middle" class="comp-label" fill="#C8DFA8" font-size="10">KODE SLAVE</text>
+          <text x="420" y="56" class="comp-sublabel" fill="#7BC4A0" font-size="9">SerialBT.begin("ESP32_SLAVE");</text>
+          <text x="420" y="69" class="comp-sublabel" fill="#5C7A50" font-size="8">// Slave tunggu Master konek</text>
+          <text x="420" y="85" class="comp-sublabel" fill="#7BC4A0" font-size="9">if(SerialBT.available()) {</text>
+          <text x="420" y="97" class="comp-sublabel" fill="#7BC4A0" font-size="9">  Serial.write(SerialBT.read());</text>
+          <text x="420" y="109" class="comp-sublabel" fill="#7BC4A0" font-size="9">}</text>
+          <line x1="415" y1="118" x2="655" y2="118" stroke="#2A4A2A" stroke-width="1"/>
+          <text x="540" y="132" text-anchor="middle" class="comp-label" fill="#A0C8E8" font-size="10">KODE MASTER</text>
+          <text x="420" y="148" class="comp-sublabel" fill="#7AABFF" font-size="9">SerialBT.begin("MASTER",true);</text>
+          <text x="420" y="160" class="comp-sublabel" fill="#7AABFF" font-size="9">SerialBT.connect(slaveAddress);</text>
+          <text x="420" y="172" class="comp-sublabel" fill="#5C7AAA" font-size="8">// true = mode Master</text>
+        </svg>
+      </div>
+      <div class="code-block"><div class="code-tag">ESP32 Slave</div><pre><span class="kw">#include</span> <span class="str">"BluetoothSerial.h"</span>
+BluetoothSerial SerialBT;
+<span class="kw">void</span> <span class="fn">setup</span>() { <span class="fn">Serial</span>.begin(<span class="num">9600</span>); SerialBT.<span class="fn">begin</span>(<span class="str">"ESP32_SLAVE"</span>); }
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="kw">if</span>(<span class="fn">Serial</span>.available()) SerialBT.<span class="fn">write</span>(<span class="fn">Serial</span>.read());
+  <span class="kw">if</span>(SerialBT.available()) <span class="fn">Serial</span>.<span class="fn">write</span>(SerialBT.read());
+  <span class="fn">delay</span>(<span class="num">20</span>);
+}</pre></div>
+      <div class="code-block"><div class="code-tag">ESP32 Master</div><pre><span class="kw">#include</span> <span class="str">"BluetoothSerial.h"</span>
+BluetoothSerial SerialBT;
+<span class="kw">uint8_t</span> slaveAddr[<span class="num">6</span>] = {<span class="num">0x28</span>,<span class="num">0x05</span>,<span class="num">0xA5</span>,<span class="num">0x0E</span>,<span class="num">0xB3</span>,<span class="num">0x9A</span>};
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="fn">Serial</span>.begin(<span class="num">9600</span>);
+  SerialBT.<span class="fn">begin</span>(<span class="str">"ESP32_MASTER"</span>, <span class="kw">true</span>); <span class="cm">// true = mode Master!</span>
+  SerialBT.<span class="fn">connect</span>(slaveAddr);
+}</pre></div>
+    </div></div>
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis — Bluetooth</h3><div class="quiz-score-badge" id="score-p6">Belum mulai</div></div><div class="quiz-body" id="quiz-p6"></div></div>
+    <div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">Latihan Essay — P6</div></div></div><div class="card-body" id="essay-p6"></div></div>
+    <button class="chapter-done-btn" onclick="markDone('p6',this)">✅ Tandai Bab Selesai</button>
+    </div>
+  </div>
+
+  <div id="p7" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Praktikum 7</div><h1>Simulasi Wokwi 🛠️</h1><p>Platform simulasi elektronik online untuk IoT</p></div></div>
+    <div style="padding:32px">
+    <div class="card"><div class="card-header"><div class="card-icon">🖥️</div><div><div class="card-title">Wokwi — Online Electronics Simulator</div></div></div>
+    <div class="card-body">
+      <div class="theory-block"><h3>Apa itu Wokwi?</h3><p>Wokwi (wokwi.com) adalah simulator elektronik berbasis web untuk ESP32, Arduino, STM32, dll — tanpa hardware fisik!</p></div>
+      <div class="theory-block"><h3>Cara Pakai Wokwi — Step by Step</h3>
+        <div class="step-list">
+          <div class="step-item"><div class="step-num">1</div><div class="step-content"><strong>Buka wokwi.com</strong> → New Project → pilih ESP32</div></div>
+          <div class="step-item"><div class="step-num">2</div><div class="step-content"><strong>Tambah komponen:</strong> Klik "+" → cari sensor/LED yang kamu butuhkan</div></div>
+          <div class="step-item"><div class="step-num">3</div><div class="step-content"><strong>Hubungkan kabel:</strong> Klik pin komponen dan tarik ke pin tujuan (warna kabel = jenis koneksi)</div></div>
+          <div class="step-item"><div class="step-num">4</div><div class="step-content"><strong>Tulis kode:</strong> Edit sketch.ino di panel kiri</div></div>
+          <div class="step-item"><div class="step-num">5</div><div class="step-content"><strong>▶ Jalankan:</strong> Klik tombol Run untuk simulasi. Lihat Serial Monitor untuk output</div></div>
+        </div>
+      </div>
+      <div class="highlight-box"><strong>💡 Tips:</strong> Jika sensor tidak tersedia di Wokwi, gunakan <strong>Chips API</strong> untuk buat komponen virtual kustom. Wokwi tidak bisa simulasi koneksi internet/ThingSpeak sungguhan.</div>
+    </div></div>
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis — Wokwi</h3><div class="quiz-score-badge" id="score-p7">Belum mulai</div></div><div class="quiz-body" id="quiz-p7"></div></div>
+    <div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">Latihan Essay — P7</div></div></div><div class="card-body" id="essay-p7"></div></div>
+    <button class="chapter-done-btn" onclick="markDone('p7',this)">✅ Tandai Bab Selesai</button>
+    </div>
+  </div>
+
+  <!-- KUIS GABUNGAN -->
+  <div id="quiz_all" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Latihan</div><h1>🎯 Kuis Gabungan</h1><p>Semua materi dalam satu sesi kuis komprehensif</p></div></div>
+    <div style="padding:32px">
+    <div class="quiz-container"><div class="quiz-header"><h3>🎯 Kuis Komprehensif</h3><div class="quiz-score-badge" id="score-all">Belum mulai</div></div><div class="quiz-body" id="quiz-all"></div></div>
+    </div>
+  </div>
+
+  <!-- ESSAY ALL -->
+  <div id="essay_all" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Persiapan UTS</div><h1>✍️ Latihan Essay UTS</h1><p>Soal essay lengkap — jawab sedetail mungkin!</p></div></div>
+    <div style="padding:32px" id="essay-all-container"></div>
+  </div>
+
+  <!-- MINI TEST -->
+  <div id="minitest" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Uji Diri</div><h1>📝 Mini Test</h1><p>Seberapa siap kamu untuk UTS?</p></div></div>
+    <div style="padding:32px" id="minitest-container"></div>
+  </div>
+
+  <!-- GLOSSARY -->
+  <div id="glossary" class="content-section">
+    <div class="hero"><div class="hero-inner"><div class="hero-badge">Referensi</div><h1>📚 Glosarium IoT</h1><p>Kamus istilah penting</p></div></div>
+    <div style="padding:32px"><div class="card"><div class="card-body" id="glossary-container"></div></div></div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const quizData = {
+  p1:[
+    {q:"Apa kepanjangan dari IoT?",opts:["Internet of Things","Input of Technology","Integration of Tools","Interface of Terminals"],ans:0,exp:"IoT = Internet of Things — menghubungkan benda fisik ke internet."},
+    {q:"Berapa resolusi ADC pada ESP32?",opts:["8-bit (0-255)","10-bit (0-1023)","12-bit (0-4095)","16-bit (0-65535)"],ans:2,exp:"ESP32 ADC 12-bit → nilai 0–4095."},
+    {q:"Layer mana yang bertugas mengumpulkan data fisik?",opts:["Application Layer","Network Layer","Perception Layer","Processing Layer"],ans:2,exp:"Perception Layer: sensor & aktuator berinteraksi langsung dengan dunia nyata."},
+    {q:"Berapakah tegangan logika HIGH pada ESP32?",opts:["5V","3.3V","1.8V","12V"],ans:1,exp:"ESP32 menggunakan logika 3.3V (bukan 5V seperti Arduino Uno)."},
+    {q:"Apa fungsi setup() dalam Arduino?",opts:["Dijalankan berulang-ulang","Dijalankan sekali saat start","Dijalankan saat interrupt","Dijalankan saat error"],ans:1,exp:"setup() hanya dijalankan sekali saat ESP32 menyala/reset."},
+  ],
+  p2:[
+    {q:"Fungsi apa untuk menyalakan LED (digital output)?",opts:["analogWrite()","digitalRead()","digitalWrite()","pinMode()"],ans:2,exp:"digitalWrite(pin, HIGH/LOW) mengatur pin digital ke HIGH atau LOW."},
+    {q:"Mengapa LED perlu resistor?",opts:["Agar lebih terang","Membatasi arus agar LED tidak rusak","Mengubah warna","Tidak perlu"],ans:1,exp:"Tanpa resistor, arus terlalu besar dan bisa merusak LED atau pin ESP32."},
+    {q:"map(val, 0, 4095, 0, 5) digunakan untuk?",opts:["Konversi ADC ke skala tegangan","Mengatur kecepatan loop","Membaca sensor suhu","Inisialisasi pin"],ans:0,exp:"map() mengubah skala nilai dari rentang sumber ke rentang target."},
+    {q:"analogSetAttenuation(ADC_11db) berfungsi untuk?",opts:["Mempercepat ADC","Membaca tegangan 0–3.3V penuh","Mengatur PWM","Mengaktifkan Bluetooth"],ans:1,exp:"ADC_11db memungkinkan pembacaan tegangan hingga 3.3V. Default hanya ~1V."},
+    {q:"Output dari analogRead() pada ESP32 adalah?",opts:["0 atau 1","0–255","0–1023","0–4095"],ans:3,exp:"analogRead() pada ESP32 → 0–4095 (12-bit ADC)."},
+  ],
+  p3:[
+    {q:"DHT11 menggunakan berapa kabel data?",opts:["4 kabel","3 kabel","2 kabel","1 kabel (single-wire)"],ans:3,exp:"DHT11 pakai protokol single-wire — hanya 1 pin data."},
+    {q:"Kenapa waktu Echo HC-SR04 dibagi 2?",opts:["Konversi satuan","Suara pergi DAN pulang (2× jarak)","Kecepatan suara separuh cahaya","ESP32 lambat"],ans:1,exp:"Suara pergi ke objek lalu balik — total lintasan = 2× jarak sebenarnya."},
+    {q:"Output LOW pada pin DO Flame Sensor artinya?",opts:["Tidak ada api","Ada api terdeteksi","Sensor rusak","Tegangan rendah"],ans:1,exp:"Flame sensor: logika TERBALIK — LOW = ada api, HIGH = tidak ada api."},
+    {q:"PIR sensor menghasilkan output berupa?",opts:["Nilai analog 0–4095","Sinyal digital HIGH/LOW","Nilai suhu","Data serial"],ans:1,exp:"PIR adalah sensor digital — hanya HIGH (ada gerakan) atau LOW (tidak ada)."},
+    {q:"Library apa untuk DHT11?",opts:["ESP32Servo","Wire.h","DHT.h (Adafruit)","LiquidCrystal_I2C.h"],ans:2,exp:"DHT.h dari Adafruit digunakan untuk membaca data DHT11."},
+  ],
+  p4:[
+    {q:"LCD 16×2 berarti?",opts:["16 baris 2 kolom","2 baris 16 karakter per baris","16×16 piksel","2×2 grid"],ans:1,exp:"16×2 = 2 baris, tiap baris 16 karakter."},
+    {q:"Modul I2C mengurangi kabel LCD dari berapa ke berapa?",opts:["16 ke 4","8 ke 2","6 ke 3","20 ke 8"],ans:0,exp:"Tanpa I2C ±16 kabel, dengan I2C hanya 4: VCC, GND, SDA, SCL."},
+    {q:"tone(pin, 440, 200) artinya?",opts:["Putar 440Hz selama 200 menit","Nada 440Hz selama 200ms","Set volume ke 440","Set pin ke 440"],ans:1,exp:"tone(pin, frekuensi, durasi_ms) — 440Hz = nada La, 200ms."},
+    {q:"Servo GPIO5 — kabel warna apa yang dihubungkan ke GPIO5?",opts:["Merah (PWR)","Hitam/coklat (GND)","Oranye/kuning (SIG)","Putih (DATA)"],ans:2,exp:"Kabel Oranye/Kuning = Signal (SIG) → GPIO. Merah=PWR, Hitam=GND."},
+    {q:"lcd.setCursor(0, 1) menempatkan kursor di?",opts:["Kolom 1 Baris 0","Kolom 0 Baris 1 (baris kedua)","Tengah layar","Kolom 1 Baris 1"],ans:1,exp:"setCursor(kolom, baris) — (0,1) = kolom 0, baris ke-2 (index mulai 0)."},
+  ],
+  p5:[
+    {q:"Protokol apa ESP32 kirim data ke ThingSpeak?",opts:["MQTT","FTP","HTTP POST","TCP raw"],ans:2,exp:"ESP32 menggunakan HTTP POST ke api.thingspeak.com."},
+    {q:"Interval minimum ThingSpeak gratis?",opts:["1 detik","5 detik","15 detik","60 detik"],ans:2,exp:"ThingSpeak free: minimal 15 detik per pengiriman."},
+    {q:"API Key ThingSpeak berfungsi sebagai?",opts:["Nama channel","Password akun","Kunci akses unik per channel","Alamat IP server"],ans:2,exp:"API Key = token unik yang harus disertakan di setiap request."},
+    {q:"Library apa untuk HTTP request ESP32?",opts:["BluetoothSerial.h","DHT.h","WiFi.h + HTTPClient.h","ESP32Servo.h"],ans:2,exp:"WiFi.h untuk koneksi + HTTPClient.h untuk HTTP request."},
+    {q:"Apa fungsi WiFi.status() == WL_CONNECTED?",opts:["Mengukur kekuatan sinyal","Cek apakah ESP32 sudah terhubung ke WiFi","Memutus koneksi","Reset WiFi"],ans:1,exp:"WL_CONNECTED = status koneksi WiFi berhasil terhubung."},
+  ],
+  p6:[
+    {q:"Siapa yang memulai koneksi Bluetooth?",opts:["Slave","Master","Keduanya","Tergantung siapa nyala duluan"],ans:1,exp:"Master selalu yang menginisiasi koneksi ke Slave."},
+    {q:"Keunggulan Bluetooth vs WiFi untuk kontrol lokal?",opts:["Kecepatan lebih tinggi","Tidak butuh router/jaringan","Jangkauan lebih jauh","Konsumsi daya lebih besar"],ans:1,exp:"Bluetooth: komunikasi langsung tanpa infrastruktur WiFi/router."},
+    {q:"Parameter true pada SerialBT.begin('MASTER', true) berarti?",opts:["Mode enkripsi","Mode Master","Koneksi aman","Auto reconnect"],ans:1,exp:"true = ESP32 diset sebagai Master Bluetooth."},
+    {q:"MAC Address dalam Bluetooth adalah?",opts:["Nama device","Identifier hardware unik 6-byte","Nomor port","Frekuensi channel"],ans:1,exp:"MAC Address = ID hardware unik 6 byte setiap perangkat."},
+  ],
+  p7:[
+    {q:"Wokwi adalah?",opts:["Software IDE","Simulator elektronik online","Cloud IoT","Library sensor"],ans:1,exp:"Wokwi = simulator elektronik berbasis web untuk ESP32/Arduino."},
+    {q:"Chips API di Wokwi untuk?",opts:["Kompilasi lebih cepat","Buat komponen kustom yang tidak ada","Koneksi ke hardware nyata","Upload ke ESP32 fisik"],ans:1,exp:"Chips API = buat komponen virtual sendiri jika tidak tersedia di library bawaan."},
+    {q:"Keterbatasan Wokwi yang paling penting?",opts:["Tidak support C++","Tidak bisa simulasi WiFi ke internet sungguhan","Tidak ada Serial Monitor","Tidak support ESP32"],ans:1,exp:"Wokwi tidak bisa simulasi koneksi WiFi ke server internet seperti ThingSpeak."},
+  ],
+};
+
+const allQuiz=[...quizData.p1.slice(0,2),...quizData.p2.slice(0,2),...quizData.p3.slice(0,2),...quizData.p4.slice(0,2),...quizData.p5.slice(0,2),...quizData.p6.slice(0,2),...quizData.p7.slice(0,2)];
+
+const essayData={
+  p1:[
+    {q:"Jelaskan dengan lengkap apa yang dimaksud dengan Internet of Things (IoT) dan berikan 3 contoh penerapannya dalam kehidupan sehari-hari!",ctx:"Soal definisi + aplikasi — paling sering muncul di UTS",ans:"IoT (Internet of Things) adalah paradigma menghubungkan benda fisik ke internet agar saling berkomunikasi dan melakukan aksi otomatis tanpa intervensi manusia langsung. Komponen kunci: Sensing (sensor kumpulkan data), Connectivity (WiFi/BT kirim data), Processing (cloud analisis data), Actuation (aksi dilakukan). Contoh: (1) Smart Home Thermostat: sensor suhu → cloud → AC menyala otomatis saat panas. (2) Smart Agriculture: sensor kelembaban tanah → sistem irigasi otomatis menyiram saat kering. (3) Smart Health: smartwatch pantau detak jantung → data dikirim ke dokter real-time."},
+    {q:"Jelaskan 4 lapisan arsitektur IoT, fungsi masing-masing, dan berikan contoh komponen/teknologi tiap lapisan!",ctx:"Soal arsitektur — penting dipahami bukan dihafal",ans:"(1) Perception Layer: mengumpulkan data fisik. Contoh: DHT11 (suhu), HC-SR04 (jarak), LED (output). (2) Network Layer: mengirim data. Contoh: WiFi 802.11, Bluetooth, LoRa, Zigbee. (3) Processing Layer: memproses dan simpan data. Contoh: ThingSpeak, AWS IoT, edge computing di ESP32. (4) Application Layer: antarmuka pengguna. Contoh: dashboard web ThingSpeak, notifikasi smartphone, tampilan LCD."},
+  ],
+  p2:[
+    {q:"Jelaskan perbedaan Digital I/O dan Analog I/O pada ESP32 dan mengapa perlu analogSetAttenuation(ADC_11db)? Jelaskan juga mengapa LED butuh resistor!",ctx:"Soal teknis — pahami 'mengapa', bukan hanya 'bagaimana'",ans:"Digital I/O: hanya 2 nilai (HIGH=3.3V/LOW=0V). Untuk komponen on/off. Fungsi: digitalWrite/digitalRead. Analog I/O: nilai kontinu 0-4095 (12-bit). Untuk sensor bertegangan variabel. Fungsi: analogRead. analogSetAttenuation(ADC_11db): default ESP32 ADC hanya baca ~0-1V (0dB atenuasi). ADC_11dB mengaktifkan atenuasi penuh agar bisa baca 0-3.3V. Tanpa ini potensiometer tidak terbaca akurat di range penuh. LED butuh resistor: LED adalah dioda dengan tegangan maju Vf ~2V. Tanpa R, I=(Vcc-Vf)/0 → sangat besar → merusak LED dan pin GPIO. Dengan R=330Ω: I=(3.3-2)/330 ≈ 4mA → aman."},
+    {q:"Tuliskan dan jelaskan baris per baris kode LED blink! Apa yang terjadi jika delay diubah dari 1000ms ke 50ms?",ctx:"Soal code analysis",ans:"#define LED 33 → konstanta pin GPIO33. void setup(){pinMode(LED,OUTPUT);} → setup() sekali saat nyala, atur GPIO33 sebagai OUTPUT. void loop(){digitalWrite(LED,HIGH); → nyalakan LED (3.3V ke pin). delay(1000); → tunggu 1 detik. digitalWrite(LED,LOW); → matikan LED. delay(1000); → tunggu 1 detik, lalu ulang. Jika delay=50ms: LED berkedip 10x lebih cepat (20 kali/detik). Mata manusia tidak bisa bedakan >~20Hz → LED terlihat menyala terus-menerus tapi lebih redup karena duty cycle tetap 50%."},
+  ],
+  p3:[
+    {q:"Jelaskan cara kerja HC-SR04 dan tuliskan rumus jarak lengkap. Mengapa dibagi 2?",ctx:"Soal cara kerja sensor ultrasonik",ans:"HC-SR04 bekerja dengan sonar: (1) ESP32 kirim HIGH 10µs ke TRIG → sensor pancarkan 8 pulsa ultrasonik 40kHz. (2) Gelombang rambat di udara 340m/s (0.034 cm/µs). (3) Gelombang pantulan diterima → ECHO jadi HIGH selama waktu tempuh total. (4) pulseIn(echoPin, HIGH) ukur durasi HIGH. Rumus: distance = duration × 0.034 / 2. Dibagi 2 karena suara menempuh 2 perjalanan: pergi ke objek + balik ke sensor. Jika tidak dibagi 2, hasil = 2× jarak sebenarnya."},
+    {q:"Bandingkan DHT11, PIR, dan Flame Sensor dari: jenis output, apa yang diukur, dan cara kerjanya!",ctx:"Soal komparasi sensor — tipe soal yang sangat sering di UTS",ans:"DHT11: output digital (serial 1-wire), ukur suhu 0-50°C dan kelembaban 20-90%, kapasitor sensitif kelembaban + termistor, data dikodekan 40-bit. PIR: output digital (HIGH/LOW), deteksi gerakan, sensor pyroelectric deteksi perubahan inframerah — PASIF tidak memancarkan apapun. HIGH=tidak ada gerakan, LOW=ada gerakan (tergantung config). Flame Sensor: output DO (digital) DAN AO (analog), deteksi cahaya inframerah api, fotodioda IR. Unik: DO HIGH=tidak ada api, LOW=ada api (logika TERBALIK!). AO memberikan intensitas — semakin besar api, semakin kecil nilai AO."},
+  ],
+  p4:[
+    {q:"Jelaskan mengapa Traffic Light Module lebih baik dari 3 LED terpisah. Jelaskan juga perbedaan delay() vs millis() dan mengapa millis() lebih baik untuk sistem IoT!",ctx:"Soal analisis sistem + timing",ans:"Traffic Light Module vs 3 LED: modul sudah terintegrasi resistor, lebih kompak, wiring lebih simpel (hanya 3 signal + GND), tidak perlu hitung resistor individual. delay() BLOCKING: program berhenti total selama durasi delay. ESP32 tidak bisa lakukan apapun — tidak bisa baca sensor, cek kondisi lain. Ini masalah besar di IoT yang harus multitask. millis() NON-BLOCKING: millis() return waktu ms sejak start. Program terus berjalan, hanya cek 'apakah sudah cukup waktu?'. Ini memungkinkan ESP32 sekaligus: pantau sensor, update LCD, cek kondisi darurat, dan ganti lampu. Contoh: if(millis()-lastTime >= RED_TIME){ pindah ke kuning; lastTime=millis(); }"},
+    {q:"Jelaskan cara kerja I2C dan apa arti parameter LiquidCrystal_I2C lcd(0x27, 16, 2)!",ctx:"Soal protokol I2C",ans:"I2C (Inter-Integrated Circuit): protokol serial 2-wire. SDA = jalur data (dua arah). SCL = clock (dikendalikan Master). Cara kerja: Master generate clock di SCL. Data dikirim bit per bit sinkron dengan clock. Setiap device punya alamat 7-bit unik. Master kirim alamat untuk memilih device tujuan. Keunggulan: hanya 2 wire tapi bisa connect banyak device dalam 1 bus. LiquidCrystal_I2C lcd(0x27, 16, 2): 0x27 = alamat I2C modul LCD (hex). 16 = jumlah kolom (karakter per baris). 2 = jumlah baris. Jadi lcd.setCursor(3,1) = kolom 3 (karakter ke-4), baris 1 (baris kedua)."},
+  ],
+  p5:[
+    {q:"Jelaskan alur lengkap bagaimana data DHT11 di ESP32 bisa muncul sebagai grafik di ThingSpeak!",ctx:"Soal end-to-end IoT — wajib paham alur data",ans:"(1) Baca sensor: dht11.readTemperature() dan readHumidity() via GPIO2. (2) Koneksi WiFi: WiFi.begin(ssid, password). Tunggu WL_CONNECTED. (3) Buat HTTP request: HTTPClient.begin(client, 'http://api.thingspeak.com/update'). Tambah header Content-Type. (4) Kirim data: http.POST('api_key=KEY&field1=28.5&field2=65'). API Key membuktikan kepemilikan channel. (5) ThingSpeak simpan data + timestamp di database. (6) Dashboard otomatis plot grafik time-series. Bisa diakses dari mana saja. Proses ulang setiap min 15 detik. HTTP response code 200 = sukses, response code 0 = gagal (cek koneksi)."},
+  ],
+  p6:[
+    {q:"Jelaskan perbedaan WiFi vs Bluetooth untuk IoT. Kapan pakai Bluetooth, kapan WiFi? Berikan use-case!",ctx:"Soal komparasi teknologi komunikasi",ans:"WiFi: butuh router/infrastruktur, terkoneksi internet, kecepatan tinggi (Mbps), konsumsi daya lebih besar, jangkauan tergantung router. Gunakan WiFi: data perlu ke cloud, monitoring jarak jauh, data volume besar. Contoh: DHT11 kirim ke ThingSpeak untuk dipantau dari mana saja. Bluetooth: peer-to-peer langsung, tidak butuh router, kecepatan lebih rendah, daya lebih hemat, jangkauan ~10-100m. Gunakan Bluetooth: kontrol lokal, area terpencil tanpa WiFi, latency rendah diprioritaskan. Contoh: DHT11 di slave → data ke LCD di master tanpa internet, remote control robot, sistem monitoring gedung terpencil."},
+  ],
+  p7:[
+    {q:"Jelaskan apa itu Wokwi, mengapa simulasi penting, dan apa keterbatasannya?",ctx:"Soal tools & metodologi",ans:"Wokwi adalah simulator elektronik berbasis web (wokwi.com) untuk ESP32, Arduino, STM32. Mendukung banyak sensor virtual dan library. Pentingnya simulasi: (1) Hemat biaya — tidak beli komponen untuk tiap percobaan. (2) Aman — tidak rusak hardware mahal. (3) Iterasi cepat — ubah kode, langsung lihat hasil. (4) Mudah debug — pause simulasi, lihat nilai variabel. (5) Bisa share link proyek ke teman/dosen. Keterbatasan: (1) Tidak bisa simulasi WiFi ke internet nyata (ThingSpeak, Firebase). (2) Tidak semua library didukung. (3) Timing simulasi tidak identik hardware nyata. (4) Beberapa sensor tidak ada (pakai Chips API). (5) Tidak bisa simulasi Bluetooth antar 2 ESP32."},
+  ],
+};
+
+const miniTestQuestions=[
+  {q:"Tuliskan kode Arduino lengkap untuk LED di GPIO33 berkedip setiap 500ms!",key:["#define","33","setup","pinMode","OUTPUT","loop","digitalWrite","HIGH","LOW","delay","500"]},
+  {q:"Apa rumus jarak HC-SR04? Jelaskan setiap variabelnya!",key:["duration","0.034","2","kecepatan suara","dibagi"]},
+  {q:"Sebutkan 4 layer arsitektur IoT beserta contoh komponen masing-masing!",key:["perception","network","processing","application"]},
+  {q:"Apa perbedaan delay() dan millis() dalam Arduino? Mana yang lebih baik untuk IoT?",key:["blocking","non-blocking","millis","delay","multitask"]},
+  {q:"Apa fungsi API Key pada ThingSpeak dan mengapa penting?",key:["kunci","akses","channel","autentikasi","unik"]},
+];
+
+const glossaryTerms=[
+  {t:"IoT",d:"Internet of Things — menghubungkan benda fisik ke internet agar saling berkomunikasi dan berbagi data otomatis"},
+  {t:"ESP32",d:"Mikrokontroler dual-core 240MHz, built-in WiFi+Bluetooth, tegangan 3.3V, ADC 12-bit (0–4095)"},
+  {t:"GPIO",d:"General Purpose Input/Output — pin serbaguna yang bisa dikonfigurasi sebagai input (baca) atau output (tulis)"},
+  {t:"ADC",d:"Analog-to-Digital Converter — mengubah tegangan analog menjadi nilai digital. ESP32: 12-bit → 0–4095"},
+  {t:"PWM",d:"Pulse Width Modulation — sinyal digital dengan duty cycle variabel untuk kontrol LED kecerahan, servo, dll"},
+  {t:"I2C",d:"Inter-Integrated Circuit — protokol serial 2-wire (SDA+SCL). Master kontrol banyak slave dalam satu bus"},
+  {t:"DHT11",d:"Sensor digital suhu (0–50°C) dan kelembaban (20–90%). Komunikasi single-wire. Library: DHT.h Adafruit"},
+  {t:"HC-SR04",d:"Sensor ultrasonik jarak 2–400cm. TRIG=kirim pulsa, ECHO=terima pantulan. Rumus: duration×0.034/2"},
+  {t:"PIR",d:"Passive Infrared — sensor gerak mendeteksi perubahan inframerah. Output digital. PASIF = tidak memancarkan"},
+  {t:"Flame Sensor",d:"Sensor api via cahaya IR. DO: HIGH=tidak ada api, LOW=ada api (logika terbalik!). AO: nilai intensitas"},
+  {t:"HTTP POST",d:"Metode HTTP untuk kirim data ke server. ESP32 pakai ini untuk kirim data ke ThingSpeak"},
+  {t:"ThingSpeak",d:"Platform IoT cloud dari MathWorks. Gratis dengan limit 15 detik/request. Visualisasi grafik real-time"},
+  {t:"Master-Slave",d:"Arsitektur komunikasi: Master inisiasi koneksi, Slave tunggu dan respons. Dipakai Bluetooth dan I2C"},
+  {t:"MAC Address",d:"Identifier hardware unik 6-byte setiap perangkat jaringan/Bluetooth"},
+  {t:"Wokwi",d:"Simulator elektronik online (wokwi.com) untuk ESP32, Arduino. Simulasi tanpa hardware fisik"},
+  {t:"tone()",d:"Fungsi Arduino: tone(pin, frekuensi, durasi_ms) — menghasilkan nada pada buzzer/speaker"},
+  {t:"millis()",d:"Return ms sejak program mulai. Untuk timing non-blocking — alternatif delay() yang tidak memblokir program"},
+  {t:"delay()",d:"Blokir eksekusi program selama N ms. Mudah tapi blocking — program tidak bisa lakukan apapun saat delay"},
+  {t:"analogSetAttenuation",d:"Atur atenuasi ADC ESP32. ADC_11db = baca 0–3.3V penuh (default hanya ~0–1V)"},
+  {t:"BluetoothSerial",d:"Library Arduino ESP32 untuk Bluetooth Classic. begin('nama', isMaster) — isMaster=true untuk Master"},
+];
+
+// ── RENDER ──
+let scores={};
+let done={};
+
+function renderQuiz(cId,scoreId,data){
+  const c=document.getElementById(cId);
+  if(!c||c.innerHTML)return;
+  let h='';
+  data.forEach((item,i)=>{
+    h+=`<div class="question-block" id="qb-${cId}-${i}"><div class="q-num">Soal ${i+1}</div><div class="q-text">${item.q}</div>`;
+    item.opts.forEach((o,j)=>h+=`<button class="option-btn" onclick="checkAns('${cId}','${scoreId}',${i},${j},${item.ans})" id="btn-${cId}-${i}-${j}">${o}</button>`);
+    h+=`<div class="feedback-msg" id="fb-${cId}-${i}"></div></div>`;
+  });
+  c.innerHTML=h;
+  scores[scoreId]={c:0,t:data.length,a:0};
+}
+
+function checkAns(cId,sId,qi,chosen,correct){
+  const q=document.getElementById(`qb-${cId}-${qi}`);
+  if(q.dataset.answered)return;
+  q.dataset.answered='1';
+  q.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  document.getElementById(`btn-${cId}-${qi}-${correct}`).classList.add('correct');
+  const fb=document.getElementById(`fb-${cId}-${qi}`);
+  if(chosen!==correct){
+    document.getElementById(`btn-${cId}-${qi}-${chosen}`).classList.add('incorrect');
+    fb.className='feedback-msg show incorrect';
+  } else {
+    scores[sId].c++;
+    fb.className='feedback-msg show correct';
+  }
+  const allD={...quizData,'quiz-all':allQuiz};
+  let exp='';
+  for(const k in quizData){if(cId==='quiz-'+k&&quizData[k][qi])exp=quizData[k][qi].exp;}
+  if(cId==='quiz-all'&&allQuiz[qi])exp=allQuiz[qi].exp;
+  fb.textContent=(chosen===correct?'✅ Benar! ':'❌ Kurang tepat. ')+exp;
+  scores[sId].a++;
+  const sc=document.getElementById(sId);
+  if(sc)sc.textContent=`${scores[sId].c}/${scores[sId].a} benar`;
+}
+
+function renderEssay(cId,data){
+  const c=document.getElementById(cId);
+  if(!c)return;
+  let h='';
+  data.forEach((item,i)=>{
+    h+=`<div class="essay-block"><div class="essay-q">📝 Soal ${i+1}: ${item.q}</div>
+    <div class="essay-context">💡 ${item.ctx}</div>
+    <textarea class="essay-textarea" placeholder="Tulis jawabanmu di sini..."></textarea>
+    <button class="check-essay-btn" onclick="toggleMA(this)">Lihat Jawaban Model 👁️</button>
+    <div class="model-answer"><strong>📌 JAWABAN MODEL</strong><p>${item.ans}</p></div></div>`;
+  });
+  c.innerHTML=h;
+}
+
+function toggleMA(btn){
+  const ma=btn.nextElementSibling;
+  ma.classList.toggle('show');
+  btn.textContent=ma.classList.contains('show')?'Sembunyikan 🙈':'Lihat Jawaban Model 👁️';
+}
+
+function renderGlossary(){
+  const c=document.getElementById('glossary-container');
+  if(!c||c.innerHTML)return;
+  c.innerHTML='<div>'+glossaryTerms.map(t=>`<div class="glossary-item"><div class="glossary-term">${t.t}</div><div class="glossary-def">${t.d}</div></div>`).join('')+'</div>';
+}
+
+function renderMiniTest(){
+  const c=document.getElementById('minitest-container');
+  if(!c||c.innerHTML)return;
+  let h='<div class="mini-test-container"><div class="mini-test-header"><h3>📝 Mini Test — Persiapan UTS</h3></div><div class="mini-test-body">';
+  miniTestQuestions.forEach((q,i)=>h+=`<div style="margin-bottom:20px"><div class="theory-block"><h3 style="font-size:13.5px">Soal ${i+1}: ${q.q}</h3></div><textarea class="essay-textarea" id="mini-${i}" placeholder="Jawaban kamu..."></textarea></div>`);
+  h+=`<button class="submit-test-btn" onclick="submitMini()">📊 Nilai Jawabanku</button><div class="test-result" id="miniRes"></div></div></div>`;
+  c.innerHTML=h;
+}
+
+function submitMini(){
+  let score=0,fb='';
+  miniTestQuestions.forEach((q,i)=>{
+    const ans=(document.getElementById(`mini-${i}`)||{}).value.toLowerCase();
+    const hit=q.key.filter(k=>ans.includes(k.toLowerCase())).length;
+    const pct=hit/q.key.length;
+    if(pct>=0.4)score++;
+    fb+=`<br>• Soal ${i+1}: ${pct>=0.4?'✅':'❌'} (${Math.round(pct*100)}% kata kunci)`;
+  });
+  const r=document.getElementById('miniRes');
+  r.className='test-result show '+(score>=3?'pass':'fail');
+  r.innerHTML=`<div class="score-display">${score}/${miniTestQuestions.length}</div>${score>=3?'🎉 Bagus! Siap UTS!':'📚 Perlu belajar lagi. Semangat!'}${fb}`;
+}
+
+function renderAllEssay(){
+  const c=document.getElementById('essay-all-container');
+  if(!c||c.innerHTML)return;
+  const secs=[
+    {l:'P1 — Konsep Dasar IoT',d:essayData.p1},
+    {l:'P2 — LED & GPIO',d:essayData.p2},
+    {l:'P3 — Sensor & Aktuator',d:essayData.p3},
+    {l:'P4 — Traffic Light & LCD',d:essayData.p4},
+    {l:'P5 — WiFi & Cloud',d:essayData.p5},
+    {l:'P6 — Bluetooth',d:essayData.p6},
+    {l:'P7 — Wokwi',d:essayData.p7},
+  ];
+  let h='';
+  secs.forEach((s,idx)=>h+=`<div class="card"><div class="card-header"><div class="card-icon">✍️</div><div><div class="card-title">${s.l}</div></div></div><div class="card-body" id="ea-${idx}"></div></div>`);
+  c.innerHTML=h;
+  secs.forEach((s,idx)=>renderEssay(`ea-${idx}`,s.d));
+}
+
+// ── NAV ──
+const sectionTitles={home:'Beranda',p1:'Konsep Dasar IoT',p2:'LED & Potensiometer',p3:'Sensor & Aktuator',p4:'Traffic Light & LCD',p5:'WiFi & ThingSpeak',p6:'Bluetooth ESP32',p7:'Simulasi Wokwi',quiz_all:'Kuis Gabungan',essay_all:'Essay UTS',minitest:'Mini Test',glossary:'Glosarium'};
+const sectionChips={home:'Overview',p1:'Praktikum 1',p2:'Praktikum 2',p3:'Praktikum 3',p4:'Praktikum 4',p5:'Praktikum 5',p6:'Praktikum 6',p7:'Praktikum 7',quiz_all:'Latihan',essay_all:'Latihan',minitest:'Test',glossary:'Referensi'};
+
+function showSection(id){
+  document.querySelectorAll('.content-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el)el.classList.add('active');
+  const nav=document.getElementById('nav-'+id);
+  if(nav)nav.classList.add('active');
+  document.getElementById('topbarTitle').textContent=sectionTitles[id]||id;
+  document.getElementById('topbarChip').textContent=sectionChips[id]||'';
+  closeSidebar();
+  window.scrollTo({top:0,behavior:'smooth'});
+  // lazy renders
+  if(id==='quiz_all'&&!document.getElementById('quiz-all').innerHTML){renderQuiz('quiz-all','score-all',allQuiz);}
+  if(id==='essay_all')renderAllEssay();
+  if(id==='minitest')renderMiniTest();
+  if(id==='glossary')renderGlossary();
+  // render section quizzes
+  const qmap={p1:'quiz-p1',p2:'quiz-p2',p3:'quiz-p3',p4:'quiz-p4',p5:'quiz-p5',p6:'quiz-p6',p7:'quiz-p7'};
+  const smap={p1:'score-p1',p2:'score-p2',p3:'score-p3',p4:'score-p4',p5:'score-p5',p6:'score-p6',p7:'score-p7'};
+  if(qmap[id]){
+    renderQuiz(qmap[id],smap[id],quizData[id]);
+    renderEssay('essay-'+id,essayData[id]||[]);
+  }
+}
+
+function switchTab(section,tab,btn){
+  const prefix=section+'-';
+  document.querySelectorAll(`[id^="${prefix}"]`).forEach(el=>{if(el.id!==section)el.style.display='none';});
+  const target=document.getElementById(prefix+tab);
+  if(target)target.style.display='block';
+  btn.closest('.chapter-nav').querySelectorAll('.chapter-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function markDone(section,btn){
+  if(done[section])return;
+  done[section]=true;
+  btn.textContent='✅ Selesai!';btn.classList.add('done');
+  const nav=document.getElementById('nav-'+section);
+  if(nav){const b=nav.querySelector('.nav-badge');if(b)b.remove();nav.innerHTML+='<span class="nav-done">✓</span>';}
+  const total=['p1','p2','p3','p4','p5','p6','p7'];
+  const cnt=total.filter(s=>done[s]).length;
+  document.getElementById('progressBar').style.width=(cnt/total.length*100)+'%';
+  document.getElementById('progressTxt').textContent=`${cnt} / ${total.length} selesai`;
+}
+
+// ── SIDEBAR TOGGLE ── (desktop = width collapse, mobile = slide)
+let sidebarOpen=true;
+function toggleSidebar(){
+  const sb=document.getElementById('sidebar');
+  const isDesktop=window.innerWidth>900;
+  if(isDesktop){
+    sidebarOpen=!sidebarOpen;
+    sb.classList.toggle('collapsed',!sidebarOpen);
+  } else {
+    sb.classList.toggle('mobile-open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+}
+function closeSidebar(){
+  if(window.innerWidth<=900){
+    document.getElementById('sidebar').classList.remove('mobile-open');
+    document.getElementById('overlay').classList.remove('show');
+  }
+}
+
+// ── SIMULATORS ──
+let ledInterval=null,ledState=false;
+function startLedSim(){
+  if(ledInterval)clearInterval(ledInterval);
+  const delay=parseInt(document.getElementById('delaySlider').value);
+  let ms=0;
+  ledInterval=setInterval(()=>{
+    ledState=!ledState;
+    document.getElementById('simLed').classList.toggle('on',ledState);
+    document.getElementById('pin33').classList.toggle('active',ledState);
+    ms+=delay;
+    const out=document.getElementById('simOutput');
+    out.innerHTML+=`<div>[${ms}ms] GPIO33 → ${ledState?'HIGH':'LOW'} — LED ${ledState?'🟡 ON':'⚫ OFF'}</div>`;
+    out.scrollTop=out.scrollHeight;
+  },delay);
+}
+function stopLedSim(){if(ledInterval){clearInterval(ledInterval);ledInterval=null;}}
+function resetLedSim(){
+  stopLedSim();ledState=false;
+  document.getElementById('simLed').classList.remove('on');
+  document.getElementById('pin33').classList.remove('active');
+  document.getElementById('simOutput').innerHTML='// Reset. Klik "Jalankan"...';
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  const sl=document.getElementById('delaySlider');
+  if(sl)sl.addEventListener('input',function(){document.getElementById('delayVal').textContent=this.value+'ms';if(ledInterval)startLedSim();});
+});
+
+let tlTimeout=null,tlState=0;
+const tlStates=[{r:true,y:false,g:false,lbl:'🔴 MERAH (GPIO25=HIGH)',d:4000},{r:false,y:true,g:false,lbl:'🟡 KUNING (GPIO26=HIGH)',d:2000},{r:false,y:false,g:true,lbl:'🟢 HIJAU (GPIO27=HIGH)',d:4000}];
+function setTL(s){
+  document.getElementById('tlRed').classList.toggle('on',s.r);
+  document.getElementById('tlYellow').classList.toggle('on',s.y);
+  document.getElementById('tlGreen').classList.toggle('on',s.g);
+  document.getElementById('tlStatus').textContent='Status: '+s.lbl;
+}
+function startTrafficSim(){
+  if(tlTimeout)clearTimeout(tlTimeout);
+  function step(){setTL(tlStates[tlState]);tlTimeout=setTimeout(()=>{tlState=(tlState+1)%3;step();},tlStates[tlState].d);}
+  step();
+}
+function stopTrafficSim(){
+  if(tlTimeout){clearTimeout(tlTimeout);tlTimeout=null;}
+  document.getElementById('tlStatus').textContent='Status: STOPPED';
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded',()=>{
+  // Initial quiz renders will happen lazily when section is visited
+  // Render P1 essay and quiz immediately since it's visible on start
+  renderQuiz('quiz-p1','score-p1',quizData.p1);
+  renderEssay('essay-p1',essayData.p1);
+});
+</script>
+</body>
+</html>
